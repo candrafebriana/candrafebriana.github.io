@@ -1,0 +1,51 @@
+name: Publish portfolio ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '.github/workflows/publish-portfolio.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Extract approved website package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted site
+          unzip -q 'Candra%20Febriana%20Stage%206%20Publication%20Ready.zip' -d extracted
+          entry="$(find extracted -name index.html -type f | awk -F/ '{print NF "\t" $0}' | sort -n | head -1 | cut -f2-)"
+          test -n "$entry"
+          cp -a "$(dirname "$entry")/." site/
+          test -f site/index.html
+          test -d site/assets
+          test -d site/career
+          test -d site/work
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
