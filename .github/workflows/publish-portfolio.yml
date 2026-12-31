@@ -120,6 +120,8 @@ jobs:
         run: python3 site-overlays/publish-avengers.py
       - name: Publish rice value chain article
         run: python3 site-overlays/publish-rice-value-chain.py
+      - name: Publish Slow Living in Solo article
+        run: python3 site-overlays/publish-slow-living-solo.py
       - name: Build CandraMind editorial magazine
         shell: bash
         run: |
