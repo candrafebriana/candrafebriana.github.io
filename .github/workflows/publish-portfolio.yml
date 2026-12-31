@@ -223,17 +223,18 @@ jobs:
           p.write_text(home.replace("</head>",link+"</head>",1),encoding="utf-8")
           # Static editorial landing page: indexable article cards, with progressive filters.
           p=site/"blog.html"; blog=p.read_text(encoding="utf-8")
-          assert blog.count('<main class="wrap" id="main">')==1 and blog.count("</main>")==1
+          main=re.search(r'<main\b[^>]*\bid="main"[^>]*>',blog)
+          assert main and blog.count("</main>")==1, "Blog main structure changed"
           tags=sorted({tag for a in articles for tag in a.get("tags",[])})
           opts='<option value="">All topics</option>'+''.join('<option value="'+esc(t)+'">'+esc(t)+'</option>' for t in tags)
           layout='<main id="main" class="cm-editorial"><section class="cm-mag-top"><div class="cm-mag-inner"><div class="cm-mag-mast"><p class="cm-kicker">Essays &amp; perspectives · By Candra Dwi Febriana</p><h1>Candra<span>Mind</span> Journal</h1><p>Business, science, culture and the questions in between.</p><p>Some things keep me curious. Others keep me irritated. Both are excellent reasons to write.</p><a href="feed.xml">Subscribe via RSS</a></div><div class="cm-feature-grid" aria-label="Featured articles">'+''.join(feature(a,i) for i,a in enumerate(articles[:3]))+'</div></div></section><section class="cm-archive" id="archive"><div class="cm-section-heading"><div><p class="cm-kicker">The archive</p><h2>All articles</h2></div><span id="cm-count" aria-live="polite">'+str(len(articles))+' articles</span></div><div class="cm-controls" hidden id="cm-controls"><input id="query" type="search" aria-label="Search articles" placeholder="Search articles"><select id="topics" aria-label="Filter by topic">'+opts+'</select></div><div class="cm-story-grid" id="posts">'+''.join(card(a) for a in articles)+'</div><p id="empty" hidden>No matches. Try another topic or search term.</p><section class="cm-mag-about"><span class="eyebrow">About the journal</span><h2>Curiosity is the common thread.</h2><p>This is where I share my thoughts on contemporary issues, technology, business, strategy, public relations, human behaviour and whatever else happens to occupy my mind.</p><p>Some articles are informed by professional experience, others by personal curiosity. A few are probably the result of spending far too much time thinking about something that nobody asked me to think about.</p><h2>Published elsewhere</h2><p>I wrote financial literacy articles at MEKAR and published work on Opini.id, Womantalk and Kompasiana.</p></section></section></main>'
           script="""<script>(()=>{const controls=document.getElementById('cm-controls'),q=document.getElementById('query'),t=document.getElementById('topics'),cards=[...document.querySelectorAll('#posts .cm-story')],count=document.getElementById('cm-count'),empty=document.getElementById('empty');function filter(){let n=0;const term=q.value.trim().toLowerCase();for(const card of cards){const visible=(!term||card.dataset.search.includes(term))&&(!t.value||JSON.parse(card.dataset.tags).includes(t.value));card.hidden=!visible;if(visible)n++}count.textContent=n+' article'+(n===1?'':'s');empty.hidden=n!==0}controls.hidden=false;q.addEventListener('input',filter);t.addEventListener('change',filter)})();</script>"""
-          blog=blog[:blog.index('<main class="wrap" id="main">')]+layout+script+blog[blog.index("</main>")+7:]
+          blog=blog[:main.start()]+layout+script+blog[blog.index("</main>")+7:]
           blog=blog.replace("</head>",link+"</head>",1)
           blog=blog.replace('<title>My Blog | Candra Dwi Febriana | CandraMind</title>','<title>CandraMind Journal | Business, Science &amp; Perspectives</title>',1)
           blog=re.sub(r'(<meta name="description" content=")[^"]*(">)',r'\g<1>Essays on business, science, culture and society by Candra Dwi Febriana.\g<2>',blog,count=1)
           p.write_text(blog,encoding="utf-8")
-          assert home.count('id="latest-writing"')==0 or True
+          assert home.count('id="latest-writing"')==1
           assert len(articles[:4])==len(re.findall(r'<article class="cm-story"',latest))
           assert blog.count('<article class="cm-story"')==len(articles)
           assert blog.count('class="cm-feature cm-feature-')==min(3,len(articles))
