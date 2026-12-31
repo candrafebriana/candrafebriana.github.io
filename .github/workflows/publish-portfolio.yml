@@ -310,6 +310,56 @@ jobs:
           assert url in p.read_text(encoding="utf-8")
           print("Prixa case illustration installed on story and its two overview cards.")
           PY
+      - name: Refine editorial illustration captions across all pages
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          site=Path("site")
+          # Remove tool-centric labels, not the distinction between illustrations,
+          # actual project documentation, fictional scenes and scientific simulations.
+          changes={
+              '<figcaption>AI-generated editorial illustration.</figcaption>':'',
+              '<figcaption>AI-generated conceptual illustration.</figcaption>':'<figcaption>Illustration of digital product research.</figcaption>',
+              'AI-generated conceptual illustration; not a photograph of the Prixa–JICA research project.':'Conceptual illustration of market research and digital product adoption.',
+              'AI-generated cinematic illustration, not a Marvel film still.':'Cinematic illustration; not a Marvel film still.',
+              'AI-generated illustration of a hypothetical close approach; not a simulation or a prediction of ocean levels.':'Illustration of a hypothetical close approach; not a simulation or a prediction of ocean levels.',
+              'AI-generated cinematic illustration of a planetary impact; not a numerical simulation.':'Illustration of a planetary impact; not a numerical simulation.',
+              'AI-generated artistic impression of one possible aftermath, not a scientific simulation.':'Artistic impression of one possible aftermath, not a scientific simulation.',
+              'All illustrations are AI-generated, not Marvel assets or scientific simulations.':'Illustrations are artistic impressions, not Marvel assets or scientific simulations.',
+              'AI-generated conceptual illustration, not documentation of the Banyuwangi project.':'Conceptual illustration of agricultural inputs, not documentation of the Banyuwangi project.',
+              'AI-generated editorial illustration of rice processing, not a photograph of APOB or Amarta Padi.':'Illustration of rice processing, not a photograph of APOB or Amarta Padi.',
+              'AI-generated illustration of differentiated rice products and consumption; not actual APPOLI packaging.':'Illustration of differentiated rice products and consumption; not actual APPOLI packaging.',
+              'All images are AI-generated editorial illustrations, not field documentation.':'Editorial illustrations are not field documentation.',
+              'The three AI-generated illustrations depict fictional scenes.':'The illustrations depict fictional scenes.',
+          }
+          pattern=re.compile(r'\b(?:AI|artificial intelligence)[\s\u2010-\u2015-]+(?:generated|assisted|created|produced|rendered)\b',re.I)
+          paths=list(site.rglob("*.html"))
+          total=0
+          for p in paths:
+              original=p.read_text(encoding="utf-8")
+              revised=original
+              count=0
+              for before,after in changes.items():
+                  count+=revised.count(before)
+                  revised=revised.replace(before,after)
+              # Apply the same treatment to future editorial captions without
+              # changing articles that discuss AI as a substantive topic.
+              def caption(m):
+                  nonlocal_dummy=m.group(0)
+                  return pattern.sub('',nonlocal_dummy).replace('> ', '>')
+              revised=re.sub(r'<figcaption\b[^>]*>.*?</figcaption>',caption,revised,flags=re.S|re.I)
+              # Clean tool provenance phrases in image alt/title metadata only.
+              revised=re.sub(r'(<img\b[^>]*>)',lambda m: re.sub(r'\bAI[\s\u2010-\u2015-]+(?:generated|assisted|created|produced|rendered)\s*','',m.group(0),flags=re.I),revised,flags=re.I)
+              assert not re.search(r'<figcaption\b[^>]*>[^<]*\bAI[\s\u2010-\u2015-]+(?:generated|assisted|created|produced|rendered)',revised,re.I),f"Remaining illustration label: {p}"
+              if revised!=original:
+                  p.write_text(revised,encoding="utf-8")
+                  print(f"Editorial caption cleanup: {p} ({count} targeted replacements)")
+                  total+=count
+          assert total>=18, "Expected existing editorial labels were not found"
+          print(f"Audited {len(paths)} HTML pages; {total} targeted replacements.")
+          PY
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
