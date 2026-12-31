@@ -1152,6 +1152,13 @@ jobs:
         run: python3 site-overlays/profile-v2-production-overlay.py
       - name: Fix 2026 infographic viewer close and keyboard behaviour
         run: python3 site-overlays/infographic-viewer-overlay.py
+      - name: Integrate approved Work With Me release
+        run: |
+          set -euo pipefail
+          echo 'b45f7e9ee83c4a2e9b0e7c446ac14914a8aa52c80f14b9fc7045d9353e033546  site-overlays/collaboration-release.zip' | sha256sum -c -
+          unzip -q site-overlays/collaboration-release.zip
+          python3 site-overlays/collaboration-release/apply-collaboration.py site
+          node --check site/assets/collaboration/collaboration.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
