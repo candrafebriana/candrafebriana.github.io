@@ -124,6 +124,8 @@ jobs:
         run: python3 site-overlays/publish-slow-living-solo.py
       - name: Publish farmer generation article
         run: python3 site-overlays/publish-farmer-generation.py
+      - name: Publish financial inclusion article
+        run: python3 site-overlays/publish-financial-inclusion.py
       - name: Build CandraMind editorial magazine
         shell: bash
         run: |
