@@ -309,7 +309,7 @@ jobs:
               old=candidates[0]
               new,n=re.subn(r'<div class="typographic">.*?</div>',lambda _: '<figure class="prixa-card-figure"><img src="'+url+'" class="cover" alt="'+alt+'" width="1000" height="1000" loading="lazy" decoding="async"><figcaption>AI-generated conceptual illustration.</figcaption></figure>',old,count=1,flags=re.S)
               assert n==1, f"Story 14 placeholder not found: {target}"
-              text=text.replace(old,new,1).replace("</head>",'<style>.prixa-card-figure .cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}</style></head>',1)
+              text=text.replace(old,new,1)
               target.write_text(text,encoding="utf-8")
           assert url in p.read_text(encoding="utf-8")
           print("Prixa case illustration installed on story and its two overview cards.")
@@ -563,6 +563,65 @@ jobs:
           assert new.split("</head>",1)[1]==body
           p.write_text(new,encoding="utf-8")
           print("Homepage OG and Twitter preview validated; body and other pages unchanged.")
+          PY
+      - name: Normalize overview media and audit image layout
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re
+          site=Path("site")
+          # The card frame is fixed, not the source image. Preserve documentary
+          # photos and interface exhibits; crop only the editorial illustration.
+          css="""<style id="cm-overview-media-v2">
+          article.case figure{margin:0;width:100%;min-width:0}
+          article.case figure img,article.case img.cover{display:block;width:100%;max-width:100%;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;object-fit:contain!important;object-position:center;background:#e7e8df;box-sizing:border-box}
+          article.case .prixa-card-figure img.cover{object-fit:cover!important;object-position:50% 43%}
+          article.case figure figcaption{box-sizing:border-box;min-height:4.5em;overflow-wrap:anywhere}
+          article.case .typographic{box-sizing:border-box;width:100%;height:auto!important;min-height:0!important;aspect-ratio:16/9}
+          .cm-story-cover{overflow:hidden}
+          .cm-story-cover .cm-image,.cm-feature .cm-image{object-fit:cover;object-position:center}
+          .chapter img[alt="Historical organisation logo"]{object-fit:contain}
+          @media(max-width:600px){article.case figure figcaption{min-height:0}}
+          </style>"""
+          class MediaAudit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.images=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=="img":
+                      a=dict(attrs)
+                      self.images.append((a.get("src",""),a.get("alt",""),a.get("class","")))
+          card_pattern=re.compile(r'<article\b[^>]*>.*?</article>',re.S|re.I)
+          overview_counts={}
+          for p in sorted(site.rglob("*.html")):
+              html=p.read_text(encoding="utf-8")
+              parser=MediaAudit()
+              parser.feed(html)
+              cases=[c for c in card_pattern.findall(html) if re.search(r'<article\b[^>]*\bclass="[^"]*\bcase\b[^"]*"',c)]
+              for c in cases:
+                  audit=MediaAudit()
+                  audit.feed(c)
+                  assert len(audit.images)<=1, f"Unexpected multiple case images: {p}"
+                  assert audit.images or 'class="typographic"' in c, f"Missing case media: {p}"
+              if cases:
+                  overview_counts[str(p.relative_to(site))]=len(cases)
+              if cases or 'class="cm-story-cover"' in html or 'class="cm-feature cm-feature-' in html or 'Historical organisation logo' in html:
+                  assert html.count("</head>")==1,p
+                  assert 'id="cm-overview-media-v2"' not in html,p
+                  html=html.replace("</head>",css+"</head>",1)
+                  p.write_text(html,encoding="utf-8")
+              print(f"Media audit: {p.relative_to(site)}: {len(parser.images)} image(s), {len(cases)} case card(s)")
+          assert overview_counts.get("index.html")==6,overview_counts
+          assert overview_counts.get("work/index.html")==18,overview_counts
+          for name in ("index.html","work/index.html"):
+              html=(site/name).read_text(encoding="utf-8")
+              assert html.count('class="prixa-card-figure"')==1,name
+              assert '.prixa-card-figure .cover{display:block;width:100%;height:auto;aspect-ratio:1' not in html,name
+          detail=(site/"work/14.html").read_text(encoding="utf-8")
+          assert '.prixa-case-hero img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain' in detail
+          print("Normalized all case-card media frames; Prixa detail keeps its original square image.")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
