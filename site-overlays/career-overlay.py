@@ -33,9 +33,9 @@ for m in found:
     cardmap[n]=card
 assert set(cardmap)=={f'{i:02}' for i in range(12)}
 for a,b in zip(found,found[1:]): assert not s[a.end():b.start()].strip(),'Unexpected content between career cards'
-s=s[:found[0].start()]+'\n'.join(cardmap[n] for n in sorted(cardmap,reverse=True))+s[found[-1].end():]
+s=s[:found[0].start()]+'\n'.join(cardmap[n] for n in ['00']+sorted((n for n in cardmap if n!='00'),reverse=True))+s[found[-1].end():]
 s=s.replace('</head>',css+'</head>',1)
 p.write_text(s,encoding='utf-8')
-assert [re.search(r'href="(?:\.\./career/)?(\d{2})\.html"',m[0])[1] for m in re.finditer(pattern,s,re.S)]==[f'{i:02}' for i in range(11,-1,-1)]
+assert [re.search(r'href="(?:\.\./career/)?(\d{2})\.html"',m[0])[1] for m in re.finditer(pattern,s,re.S)]==['00']+[f'{i:02}' for i in range(11,0,-1)]
 assert new in (site/'career/00.html').read_text(encoding='utf-8')
-print('Verified Career index newest-first (11 to 00), original university and SGPP logos on two article heroes and matching cards.')
+print('Verified Career index academic foundations first, then newest-first (00, 11 to 01), original university and SGPP logos on two article heroes and matching cards.')
