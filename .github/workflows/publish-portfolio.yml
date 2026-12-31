@@ -116,6 +116,8 @@ jobs:
           PY
       - name: Publish rice economy article
         run: python3 site-overlays/publish-rice-mill.py
+      - name: Publish Avengers physics article
+        run: python3 site-overlays/publish-avengers.py
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
