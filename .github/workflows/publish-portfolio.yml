@@ -69,7 +69,9 @@ jobs:
           old_origin = "https://candrafebriana.github.io"
           new_origin = "https://candramind.com"
           host = urlsplit(os.environ.get("PAGES_BASE_URL", "")).hostname
-          origin = new_origin if host == "candramind.com" else ("https://www.candramind.com" if host == "www.candramind.com" else old_origin)
+          # Ownership, DNS and HTTPS verified in Pages settings on 2026-12-31.
+          origin = new_origin
+          print(f"Configured Pages host: {host}; canonical origin: {origin}")
           favicon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#142c26"/><path d="M19 18a16 16 0 1 0 0 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M27 44V21l10 15 10-15v23" fill="none" stroke="#cfb783" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
           (site / "assets" / "candramind.svg").write_text(favicon, encoding="utf-8")
           style = """<style id="candramind-brand-style">.nav a.brand{font-family:Georgia,serif;letter-spacing:-.02em;font-size:clamp(21px,2.3vw,29px);font-weight:700;white-space:nowrap}.nav a.brand .cm-accent{color:inherit;opacity:.76}.cm-home-tagline{font:italic clamp(17px,1.7vw,21px)/1.4 Georgia,serif;color:var(--muted,#496158);margin:0 0 18px}.cm-home-tagline::before{content:"";display:inline-block;width:20px;border-top:2px solid #a38a57;margin-right:9px;vertical-align:middle}</style>"""
@@ -86,7 +88,7 @@ jobs:
               if p == site / "index.html" and "cm-home-tagline" in html:
                   html = re.sub(r'(</h1>)(?!\s*<p class="cm-home-tagline")', r'\1<p class="cm-home-tagline">An unconventional mind. An unconventional career.</p>', html, count=1)
               if origin != old_origin:
-                  html = html.replace(old_origin, origin)
+                  html = html.replace(old_origin, origin).replace("http://candrafebriana.github.io", origin)
               p.write_text(html, encoding="utf-8")
           assert brand_count > 0, "Expected portfolio branding not found"
           if origin != old_origin:
@@ -102,10 +104,13 @@ jobs:
                   ids = protected.findall(content)
                   merged = []
                   for i, segment in enumerate(segments):
-                      merged.append(segment.replace(old_origin, origin))
+                      merged.append(segment.replace(old_origin, origin).replace("http://candrafebriana.github.io", origin))
                       if i < len(ids):
                           merged.append(ids[i])
                   p.write_text("".join(merged), encoding="utf-8")
+          homepage = (site / "index.html").read_text(encoding="utf-8")
+          assert '<link rel="canonical" href="https://candramind.com/' in homepage, "Homepage canonical URL was not migrated"
+          assert (site / "assets" / "candramind.svg").is_file()
           print(f"CandraMind branding applied to {brand_count} navigation elements; active origin {origin}")
           PY
       - uses: actions/upload-pages-artifact@v3
