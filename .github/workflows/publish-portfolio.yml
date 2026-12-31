@@ -825,6 +825,10 @@ jobs:
           assert Path("site/career/index.html").read_text(encoding="utf-8")==archive
           print("Verified homepage highlights: Academic Foundations unchanged, Rikolto, Koltiva, The Jakarta Post, Super Indo. Full Career index unchanged.")
           PY
+      - name: Integrate approved Career Rebuild V2 with original website shell
+        run: |
+          python3 site-overlays/career-v2-production-overlay.py
+          node --check site/assets/career-v2.js
       - name: Install accessible global navigation and site search
         shell: bash
         run: |
@@ -1130,7 +1134,7 @@ jobs:
           for p in site.rglob("*.html"):
               if re.search(r'\bAbler\b',p.read_text(encoding="utf-8"),re.I):residual.append(str(p.relative_to(site)))
           print("Residual partner-name matches in published HTML:",residual)
-          allowed={"work/05.html","work/index.html","index.html"}
+          allowed={"work/05.html","work/index.html","index.html","career/index.html","career/06.html","career/10.html"}
           assert set(residual)<=allowed,residual
           assert "work/05.html" in residual and "work/index.html" in residual,residual
           if shutil.which("pdftotext"):
