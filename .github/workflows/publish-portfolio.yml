@@ -1,26 +1,17 @@
-name: Publish portfolio ZIP
+name: R1 R2 corrective build-only staging
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - '*.zip'
-      - 'site-overlays/**'
-      - '.github/workflows/publish-portfolio.yml'
+    branches: ['staging/r1-r2-corrective']
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  pages: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -1159,19 +1150,105 @@ jobs:
           unzip -q site-overlays/collaboration-release.zip
           python3 site-overlays/collaboration-release/apply-collaboration.py site
           node --check site/assets/collaboration/collaboration.js
-      - uses: actions/upload-pages-artifact@v3
+      - name: Apply verified R1 R2 corrective overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '39c4e2c45b36ff55e839acbdab040c31e6ef526a19e2764285966667840be6a4  site-overlays/r12-corrective.zip' | sha256sum -c -
+          cp -a site /tmp/r12-before
+          unzip -q site-overlays/r12-corrective.zip
+          python3 r12-release/apply.py site
+      - name: HTTP and browser QA for 18 case studies and Work With Me
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site >/tmp/r12-http.log 2>&1 &
+          server_pid=$!
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/r12-before >/tmp/r12-before.log 2>&1 &
+          before_pid=$!
+          trap 'kill "$server_pid" "$before_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/collaborate.html >/dev/null && break; sleep 1; done
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.parse import quote
+          from playwright.sync_api import sync_playwright
+          import json, re
+          root=Path('site')
+          origin='http://127.0.0.1:8765'
+          before='http://127.0.0.1:8766'
+          for f in root.rglob('*'):
+              if f.is_file():
+                  with urlopen(origin+'/'+quote(f.relative_to(root).as_posix()),timeout=15) as r:
+                      assert r.status==200 and r.read()==f.read_bytes(),f
+          print('156 files served through HTTP with exact bytes',flush=True)
+          report=[]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              for width in (320,390,768,1024,1440):
+                  page=browser.new_page(viewport={'width':width,'height':950},accept_downloads=True)
+                  page.route('**/*',lambda route: route.continue_() if route.request.url.startswith((origin+'/',before+'/')) else route.abort())
+                  for name in ['work/index.html']+[f'work/{i:02}.html' for i in range(1,19)]+['collaborate.html']:
+                      assert page.goto(before+'/'+name,wait_until='load').ok
+                      page.evaluate('document.fonts.ready')
+                      prior=page.evaluate('document.documentElement.scrollWidth')
+                      assert page.goto(origin+'/'+name,wait_until='load').ok
+                      page.evaluate('document.fonts.ready')
+                      actual=page.evaluate('document.documentElement.scrollWidth')
+                      assert actual<=max(width,prior),(name,width,actual,prior)
+                      if name.startswith('work/'):
+                          selector='.sw-card img' if name.endswith('index.html') else '.sw-hero img'
+                          imgs=page.locator(selector)
+                          assert imgs.count()==(18 if name.endswith('index.html') else 1)
+                          vals=imgs.evaluate_all("async els=>Promise.all(els.map(async i=>{await i.decode();return {w:i.naturalWidth,h:i.naturalHeight,complete:i.complete,src:i.currentSrc,fit:getComputedStyle(i).objectFit}}))")
+                          assert all(x['w']>0 and x['h']>0 and x['complete'] for x in vals),(name,width,vals)
+                          if name.endswith('index.html'):
+                              styles=page.locator('.sw-card').evaluate_all("els=>els.map(e=>({title:parseFloat(getComputedStyle(e.querySelector('h3')).fontSize),result:parseFloat(getComputedStyle(e.querySelector('.sw-result')).fontSize)}))")
+                              assert all(x['title']>x['result'] for x in styles),(width,styles)
+                          else:
+                              assert page.locator('.sw-heading .sw-hero img').count()==1
+                      else:
+                          assert page.locator('.cm-service').count()==22 and page.locator('.cm-topic').count()==16
+                          assert page.locator('main img').count()==7
+                          assert len(re.findall(r"\b[\w]+(?:[’'-][\w]+)*\b",page.locator('main').text_content()))<=1900
+                      report.append({'page':name,'width':width,'beforeScroll':prior,'afterScroll':actual})
+                  if width==1440:
+                      page.locator('#service-search').fill('PR')
+                      assert 0<page.locator('.cm-service:visible').count()<22
+                      page.locator('#search-clear').click()
+                      assert page.locator('.cm-service:visible').count()==22
+                      page.locator('[data-open="service-19"]').click()
+                      page.locator('#service-19 [data-interest]').click()
+                      assert 'proposal' in page.locator('#email-enquiry').get_attribute('href').lower()
+                      page.locator('.cm-site-search input').fill('business coaching')
+                      page.locator('.cm-site-search button').click()
+                      page.locator('#cm-search-results a[href="/collaborate.html"]').first.wait_for()
+                      page.keyboard.press('Escape')
+                      page.locator('#cm-search-dialog').wait_for(state='hidden')
+                      with page.expect_download() as info:
+                          page.locator('a[download][href="/assets/CandraFebrianaCollaborationProfile2027.pdf"]').first.click()
+                      assert Path(info.value.path()).read_bytes()==(root/'assets/CandraFebrianaCollaborationProfile2027.pdf').read_bytes()
+                      page.goto(origin+'/work/index.html',wait_until='load')
+                      page.locator('[data-work-query]').fill('koltitrace shop')
+                      assert page.locator('.sw-card[data-case="15"]').is_visible()
+                      page.locator('[data-work-reset]').click()
+                      assert page.locator('.sw-card:visible').count()==18
+                  page.close()
+              browser.close()
+          Path('/tmp/r12-ci-report.json').write_text(json.dumps(report,indent=2))
+          print('R1/R2 CI passed:',len(report),'responsive page comparisons, image decoding, CSS cascade, filters, search, enquiry, PDF')
+          PY
+      - name: Upload corrective staging preview
+        uses: actions/upload-artifact@v4
         with:
+          name: candramind-r12-corrective-staging
           path: site
-          name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy website
-        id: deployment
-        uses: actions/deploy-pages@v4
+          include-hidden-files: true
+          retention-days: 7
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
         with:
-          artifact_name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
+          name: candramind-r12-qa
+          path: /tmp/r12-ci-report.json
