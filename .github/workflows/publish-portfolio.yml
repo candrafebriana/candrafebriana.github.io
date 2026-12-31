@@ -1151,7 +1151,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '87a43fe4c9e467ec4d7d1e3fb70823c3048caab6438f34be778d9c89f4b02e52  site-overlays/collaboration-staging-payload.zip' | sha256sum -c -
+          echo 'b45f7e9ee83c4a2e9b0e7c446ac14914a8aa52c80f14b9fc7045d9353e033546  site-overlays/collaboration-staging-payload.zip' | sha256sum -c -
           unzip -q site-overlays/collaboration-staging-payload.zip
           python3 site-overlays/collaboration-release/apply-collaboration.py site
           node --check site/assets/collaboration/collaboration.js
@@ -1218,6 +1218,7 @@ jobs:
                       page.locator('.cm-site-search button').click()
                       page.locator('#cm-search-results a[href="/collaborate.html"]').first.wait_for()
                       page.keyboard.press('Escape')
+                      page.locator('#cm-search-dialog').wait_for(state='hidden')
                       pdf=page.locator('a[download][href="/assets/CandraFebrianaCollaborationProfile2027.pdf"]').first
                       with page.expect_download() as info:
                           pdf.click()
