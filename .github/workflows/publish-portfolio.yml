@@ -1144,6 +1144,10 @@ jobs:
                       print("Existing PDF requires separate confidentiality review:",p.relative_to(site))
           print("Verified 18 articles, archive, search titles, canonical URLs, homepage collage and collaboration download.")
           PY
+      - name: Integrate approved Selected Work Rebuild V2 and verify scoped release
+        run: |
+          python3 site-overlays/selected-work-v2-production-overlay.py
+          node --check site/assets/selected-work-v2.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
