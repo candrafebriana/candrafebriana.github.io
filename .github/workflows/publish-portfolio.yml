@@ -790,6 +790,41 @@ jobs:
           PY
       - name: Sort career newest-first and install two original logo heroes
         run: python3 site-overlays/career-overlay.py
+      - name: Curate four homepage career highlights
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("site/index.html")
+          s=p.read_text(encoding="utf-8")
+          archive=Path("site/career/index.html").read_text(encoding="utf-8")
+          pattern=r'<article\b[^>]*\bclass="[^"]*\bchapter\b[^"]*"[^>]*>.*?</article>'
+          def chapter_id(card):
+              ids=set(re.findall(r'href="(?:\.\./career/|career/|/career/|https://candramind\.com/career/)?(\d{2})\.html"',card))
+              assert len(ids)==1,ids
+              return ids.pop()
+          matches=list(re.finditer(pattern,s,re.S))
+          ids=[chapter_id(m[0]) for m in matches]
+          assert ids==['00','01','02','06','11'],ids
+          cards={chapter_id(m[0]):m[0] for m in matches}
+          candidates=[m[0] for m in re.finditer(pattern,archive,re.S) if chapter_id(m[0])=='10']
+          assert len(candidates)==1
+          koltiva=candidates[0].replace('href="../career/','href="career/').replace('src="../assets/','src="assets/').replace('href="10.html"','href="career/10.html"')
+          assert 'href="career/10.html"' in koltiva
+          for a,b in zip(matches,matches[1:]):
+              assert not s[a.end():b.start()].strip(),"Unexpected content between homepage career cards"
+          cards['10']=koltiva
+          order=['00','11','10','02','01']
+          revised=s[:matches[0].start()]+'\n'.join(cards[n] for n in order)+s[matches[-1].end():]
+          after=[m[0] for m in re.finditer(pattern,revised,re.S)]
+          assert [chapter_id(c) for c in after]==order
+          assert after[0]==cards['00'],"Academic Foundations changed"
+          assert Path("site/assets/A010.jpg").is_file(),"Koltiva logo missing"
+          p.write_text(revised,encoding="utf-8")
+          assert Path("site/career/index.html").read_text(encoding="utf-8")==archive
+          print("Verified homepage highlights: Academic Foundations unchanged, Rikolto, Koltiva, The Jakarta Post, Super Indo. Full Career index unchanged.")
+          PY
       - name: Install accessible global navigation and site search
         shell: bash
         run: |
