@@ -510,6 +510,49 @@ jobs:
           print(f"Icon-only share toolbar applied to {count} blog articles; existing handlers retained.")
           PY
           node --check site/assets/blog-tools.js
+      - name: Install CandraMind homepage social preview
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import html, re, shutil
+          site=Path("site")
+          asset=Path("site-overlays/assets/candramind-social-preview.jpg")
+          assert asset.is_file() and asset.read_bytes().startswith(b'\xff\xd8'), "Missing social preview JPEG"
+          shutil.copyfile(asset,site/"assets/candramind-social-preview.jpg")
+          p=site/"index.html"
+          page=p.read_text(encoding="utf-8")
+          title="CandraMind | Work, Ideas & Perspectives"
+          desc="Professional journeys, business insights, scientific curiosity and personal reflections by Candra Dwi Febriana."
+          image="https://candramind.com/assets/candramind-social-preview.jpg"
+          og={"og:title":title,"og:description":desc,"og:url":"https://candramind.com/","og:type":"website","og:site_name":"CandraMind","og:image":image,"og:image:secure_url":image,"og:image:type":"image/jpeg","og:image:width":"1200","og:image:height":"630","og:image:alt":"CandraMind — Where experience meets curiosity. Business, Science, Society and Life, with a circular portrait of Candra Dwi Febriana."}
+          tw={"twitter:card":"summary_large_image","twitter:title":title,"twitter:description":desc,"twitter:image":image,"twitter:image:alt":og["og:image:alt"]}
+          class Meta(HTMLParser):
+              def __init__(self,s):
+                  super().__init__(convert_charrefs=True)
+                  self.values=[]
+                  self.feed(s)
+              def handle_starttag(self,t,a):
+                  if t=="meta":
+                      a=dict(a)
+                      self.values.append((a.get("property",a.get("name","")),a.get("content","")))
+          assert page.count("</head>")==1
+          head,body=page.split("</head>",1)
+          def remove(m):
+              keys=Meta(m.group(0)).values
+              return "" if any(k.lower().startswith(("og:","twitter:")) for k,v in keys) else m.group(0)
+          head=re.sub(r'<meta\b(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*>',remove,head,flags=re.I)
+          tags="\n".join('<meta property="'+k+'" content="'+html.escape(v,quote=True)+'">' for k,v in og.items())
+          tags+="\n"+"\n".join('<meta name="'+k+'" content="'+html.escape(v,quote=True)+'">' for k,v in tw.items())
+          new=head+"\n"+tags+"\n</head>"+body
+          values=Meta(new.split("</head>",1)[0]).values
+          for k,v in {**og,**tw}.items():
+              assert [x for key,x in values if key==k]==[v],f"Incorrect/duplicate preview tag {k}"
+          assert new.split("</head>",1)[1]==body
+          p.write_text(new,encoding="utf-8")
+          print("Homepage OG and Twitter preview validated; body and other pages unchanged.")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
