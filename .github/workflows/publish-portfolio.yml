@@ -1227,6 +1227,66 @@ jobs:
               browser.close()
           print('HTTP bytes, responsive layout, search, inquiry, menu and download smoke tests passed')
           PY
+      - name: Verify public HTTPS production release (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          from playwright.sync_api import sync_playwright
+          import hashlib, time
+          root=Path('site')
+          origin='https://candramind.com'
+          paths=['index.html','collaborate.html','profile.html','work/index.html','contact.html','assets/site-search-index.json','sitemap.xml','assets/CandraFebrianaCollaborationProfile2027.pdf','assets/collaboration/collaboration.js']
+          for attempt in range(6):
+              try:
+                  for path in paths:
+                      with urlopen(Request(origin+'/'+path+'?release=72849e0',headers={'User-Agent':'CandraMind release verification','Cache-Control':'no-cache'}),timeout=15) as r:
+                          actual=r.read()
+                          expected=(root/path).read_bytes()
+                          assert r.status==200,(path,r.status)
+                          assert actual==expected,(path,len(actual),len(expected))
+                          print('PUBLIC HTTPS exact match:',path,r.status,hashlib.sha256(actual).hexdigest(),flush=True)
+                  break
+              except (HTTPError,URLError,TimeoutError,AssertionError) as exc:
+                  print('Public verification attempt',attempt+1,repr(exc),flush=True)
+                  if attempt==5: raise
+                  time.sleep(10)
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              for width in (320,390,1440):
+                  page=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True)
+                  page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+                  assert page.goto(origin+'/collaborate.html?release=72849e0',wait_until='load').ok
+                  page.evaluate('document.fonts.ready')
+                  assert page.locator('.cm-service').count()==22
+                  assert page.locator('.cm-topic').count()==16
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                  if width==390:
+                      page.locator('.cm-menu').click()
+                      assert page.locator('#main-nav').is_visible()
+                      page.keyboard.press('Escape')
+                      assert not page.locator('#main-nav').is_visible()
+                  if width==1440:
+                      page.locator('#service-search').fill('PR')
+                      assert page.locator('.cm-service:visible').count()>0
+                      page.locator('#search-clear').click()
+                      assert page.locator('.cm-service:visible').count()==22
+                      page.locator('.cm-site-search input').fill('business coaching')
+                      page.locator('.cm-site-search button').click()
+                      page.locator('#cm-search-results a[href="/collaborate.html"]').first.wait_for()
+                      page.keyboard.press('Escape')
+                      page.locator('#cm-search-dialog').wait_for(state='hidden')
+                      with page.expect_download() as info:
+                          page.locator('a[download][href="/assets/CandraFebrianaCollaborationProfile2027.pdf"]').first.click()
+                      assert Path(info.value.path()).read_bytes()==(root/'assets/CandraFebrianaCollaborationProfile2027.pdf').read_bytes()
+                  print('PUBLIC HTTPS browser passed:',width,flush=True)
+                  page.close()
+              browser.close()
+          print('PUBLIC PRODUCTION VERIFICATION PASSED')
+          PY
       - name: Upload build-only staging artifact (no deployment)
         uses: actions/upload-artifact@v4
         with:
