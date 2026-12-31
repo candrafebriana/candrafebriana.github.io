@@ -270,6 +270,44 @@ jobs:
           p.write_text(home,encoding="utf-8")
           print("Homepage only: replaced work/05 with work/14; all 18 work stories retained.")
           PY
+      - name: Add Prixa case illustration
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, shutil
+          site=Path("site")
+          source=Path("site-overlays/assets/prixa-jica-hero.webp")
+          if not source.is_file():
+              print("Prixa illustration awaiting asset upload; existing pages unchanged.")
+              raise SystemExit(0)
+          data=source.read_bytes()
+          assert data[:4]==b"RIFF" and data[8:12]==b"WEBP", "Expected a WebP image"
+          shutil.copyfile(source,site/"assets/prixa-jica-hero.webp")
+          alt="Conceptual illustration of digital product research in Indonesia, showing a smartphone and analytical graphics."
+          caption="AI-generated conceptual illustration; not a photograph of the Prixa–JICA research project."
+          url="/assets/prixa-jica-hero.webp"
+          p=site/"work/14.html"
+          page=p.read_text(encoding="utf-8")
+          assert page.count('<div class="article-head">')==1
+          assert page.count('<div class="article-shell">')==1
+          figure='<figure class="prixa-case-hero"><img src="'+url+'" alt="'+alt+'" width="1000" height="1000" fetchpriority="high" decoding="async"><figcaption>'+caption+'</figcaption></figure>'
+          css='<style>.prixa-case-heading{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:8px 0 36px}.prixa-case-hero{margin:0;max-width:480px;width:100%;justify-self:end}.prixa-case-hero img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:4px}.prixa-case-hero figcaption{font-size:12px;line-height:1.45;color:var(--muted);margin:7px 0 0}@media(max-width:700px){.prixa-case-heading{grid-template-columns:1fr;gap:8px}.prixa-case-hero{justify-self:start}}</style>'
+          page=page.replace('<div class="article-head">','<div class="prixa-case-heading"><div class="article-head">',1).replace('<div class="article-shell">',figure+'</div><div class="article-shell">',1).replace('</head>',css+'</head>',1)
+          p.write_text(page,encoding="utf-8")
+          # Replace only the Story 14 placeholder in each overview; keep all other cards intact.
+          for target in [site/"index.html",site/"work/index.html"]:
+              text=target.read_text(encoding="utf-8")
+              candidates=[c for c in re.findall(r'<article\b[^>]*>.*?</article>',text,re.S) if re.search(r'href="(?:\.\./)?work/14\.html"',c)]
+              assert len(candidates)==1, f"Expected one Story 14 card: {target}"
+              old=candidates[0]
+              new,n=re.subn(r'<div class="typographic">.*?</div>',lambda _: '<figure class="prixa-card-figure"><img src="'+url+'" class="cover" alt="'+alt+'" width="1000" height="1000" loading="lazy" decoding="async"><figcaption>AI-generated conceptual illustration.</figcaption></figure>',old,count=1,flags=re.S)
+              assert n==1, f"Story 14 placeholder not found: {target}"
+              text=text.replace(old,new,1).replace("</head>",'<style>.prixa-card-figure .cover{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}</style></head>',1)
+              target.write_text(text,encoding="utf-8")
+          assert url in p.read_text(encoding="utf-8")
+          print("Prixa case illustration installed on story and its two overview cards.")
+          PY
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
