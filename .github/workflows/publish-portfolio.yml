@@ -245,6 +245,29 @@ jobs:
           assert blog.count('src="/assets/blog-tools.js"')==1
           print(f"Editorial magazine: {len(articles)} archive articles, {min(3,len(articles))} featured, {min(4,len(articles))} homepage cards")
           PY
+      - name: Curate recruiter-facing homepage work
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          site=Path("site")
+          p=site/"index.html"
+          home=p.read_text(encoding="utf-8")
+          archive=(site/"work/index.html").read_text(encoding="utf-8")
+          cards=lambda text: re.findall(r'<article\b[^>]*>.*?</article>',text,re.S)
+          old=[c for c in cards(home) if 'href="work/05.html"' in c]
+          new=[c for c in cards(archive) if 'href="../work/14.html"' in c]
+          assert len(old)==1 and len(new)==1, "Expected selected-work cards not found"
+          assert 'href="work/14.html"' not in home
+          replacement=new[0].replace('href="../work/','href="work/').replace('src="../assets/','src="assets/').replace('data-tier="supporting"','data-tier="featured"')
+          home=home.replace(old[0],replacement,1)
+          assert "work/05.html" not in home and 'href="work/14.html"' in home
+          assert len([c for c in cards(home) if 'class="case"' in c])==6
+          assert (site/"work/05.html").is_file() and 'href="../work/05.html"' in archive
+          p.write_text(home,encoding="utf-8")
+          print("Homepage only: replaced work/05 with work/14; all 18 work stories retained.")
+          PY
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
