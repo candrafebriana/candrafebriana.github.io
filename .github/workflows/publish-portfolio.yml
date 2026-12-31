@@ -1241,6 +1241,85 @@ jobs:
           Path('/tmp/r12-ci-report.json').write_text(json.dumps(report,indent=2))
           print('R1/R2 CI passed:',len(report),'responsive page comparisons, image decoding, CSS cascade, filters, search, enquiry, PDF')
           PY
+      - name: Read-only live HTTPS R4 regression verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import urlopen, Request
+          from urllib.parse import quote
+          from playwright.sync_api import sync_playwright
+          import time, hashlib, re, json
+          root=Path('site'); origin='https://candramind.com'
+          targets=['index.html','profile.html','contact.html','cv.html','work/index.html','collaborate.html','assets/site-search-index.json','sitemap.xml','assets/CandraFebrianaCollaborationProfile2027.pdf']+[f'work/{i:02}.html' for i in range(1,19)]
+          targets += [f.relative_to(root).as_posix() for f in root.rglob('*') if f.is_file() and (not (Path('/tmp/r12-before')/f.relative_to(root)).exists() or f.read_bytes()!=(Path('/tmp/r12-before')/f.relative_to(root)).read_bytes())]
+          targets=list(dict.fromkeys(targets))
+          for attempt in range(8):
+              try:
+                  for name in targets:
+                      with urlopen(Request(origin+'/'+quote(name)+'?release=36de278',headers={'Cache-Control':'no-cache','User-Agent':'CandraMind R4 verification'}),timeout=15) as response:
+                          actual=response.read()
+                          assert response.status==200 and actual==(root/name).read_bytes(),(name,response.status,len(actual))
+                  print('LIVE HTTPS byte matches:',len(targets),flush=True)
+                  break
+              except Exception as e:
+                  print('LIVE HTTPS attempt',attempt+1,repr(e),flush=True)
+                  if attempt==7: raise
+                  time.sleep(10)
+          report=[]
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              for width in (320,390,768,1024,1440):
+                  page=browser.new_page(viewport={'width':width,'height':950},accept_downloads=True)
+                  page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+                  for name in ['work/index.html']+[f'work/{i:02}.html' for i in range(1,19)]+['collaborate.html']:
+                      assert page.goto(origin+'/'+name+'?release=36de278',wait_until='load').ok,name
+                      page.evaluate('document.fonts.ready')
+                      actual=page.evaluate('document.documentElement.scrollWidth')
+                      assert actual<=width,(name,width,actual)
+                      if name.startswith('work/'):
+                          selector='.sw-card img' if name.endswith('index.html') else '.sw-hero img'
+                          imgs=page.locator(selector)
+                          assert imgs.count()==(18 if name.endswith('index.html') else 1)
+                          vals=imgs.evaluate_all("async els=>Promise.all(els.map(async i=>{await i.decode();return {w:i.naturalWidth,h:i.naturalHeight,complete:i.complete,src:i.currentSrc,fit:getComputedStyle(i).objectFit}}))")
+                          assert all(x['w']>0 and x['h']>0 and x['complete'] for x in vals),(name,width,vals)
+                          if name.endswith('index.html'):
+                              styles=page.locator('.sw-card').evaluate_all("els=>els.map(e=>({title:parseFloat(getComputedStyle(e.querySelector('h3')).fontSize),result:parseFloat(getComputedStyle(e.querySelector('.sw-result')).fontSize)}))")
+                              assert all(x['title']>x['result'] for x in styles),(width,styles)
+                          else:
+                              assert page.locator('.sw-heading .sw-hero img').count()==1
+                      else:
+                          assert page.locator('.cm-service').count()==22 and page.locator('.cm-topic').count()==16
+                          assert page.locator('main img').count()==7
+                          assert len(re.findall(r"\b[\w]+(?:[’'-][\w]+)*\b",page.locator('main').text_content()))<=1900
+                      report.append({'page':name,'width':width,'scroll':actual})
+                  if width==1440:
+                      page.locator('#service-search').fill('PR')
+                      assert 0<page.locator('.cm-service:visible').count()<22
+                      page.locator('#search-clear').click()
+                      assert page.locator('.cm-service:visible').count()==22
+                      page.locator('[data-open="service-19"]').click()
+                      page.locator('#service-19 [data-interest]').click()
+                      assert 'proposal' in page.locator('#email-enquiry').get_attribute('href').lower()
+                      page.locator('.cm-site-search input').fill('business coaching')
+                      page.locator('.cm-site-search button').click()
+                      page.locator('#cm-search-results a[href="/collaborate.html"]').first.wait_for()
+                      page.keyboard.press('Escape')
+                      page.locator('#cm-search-dialog').wait_for(state='hidden')
+                      with page.expect_download() as info:
+                          page.locator('a[download][href="/assets/CandraFebrianaCollaborationProfile2027.pdf"]').first.click()
+                      assert Path(info.value.path()).read_bytes()==(root/'assets/CandraFebrianaCollaborationProfile2027.pdf').read_bytes()
+                      page.goto(origin+'/work/index.html?release=36de278',wait_until='load')
+                      page.locator('[data-work-query]').fill('koltitrace shop')
+                      assert page.locator('.sw-card[data-case="15"]').is_visible()
+                      page.locator('[data-work-reset]').click()
+                      assert page.locator('.sw-card:visible').count()==18
+                  print('LIVE browser passed viewport',width,flush=True)
+                  page.close()
+              browser.close()
+          print('R4 PUBLIC HTTPS VERIFIED:',len(report),'responsive page checks; all thumbnails and heroes, typography, search, enquiry and PDF passed',flush=True)
+          PY
       - name: Upload corrective staging preview
         uses: actions/upload-artifact@v4
         with:
