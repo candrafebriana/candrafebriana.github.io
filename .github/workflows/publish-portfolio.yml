@@ -113,6 +113,72 @@ jobs:
           assert (site / "assets" / "candramind.svg").is_file()
           print(f"CandraMind branding applied to {brand_count} navigation elements; active origin {origin}")
           PY
+      - name: Validate Analytics and Search Console coverage
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re
+          import xml.etree.ElementTree as ET
+          site = Path("site")
+          origin = "https://candramind.com"
+          ga = site / "assets" / "blog-tools.js"
+          js = ga.read_text(encoding="utf-8")
+          assert set(re.findall(r'G-[A-Z0-9]{5,}', js)) == {"G-NKDSGNNJN9"}, "Existing GA4 measurement ID changed"
+          assert "localStorage.getItem(key)" in js and "Allow analytics" in js, "Consent flow missing"
+          # Error pages must not transmit arbitrary invalid paths as page_location.
+          js = js.replace("page_location:location.origin+location.pathname", "page_location:location.origin+(document.querySelector('meta[name=robots]')?.content.includes('noindex')&&!document.querySelector('link[rel=canonical]')?'/404.html':location.pathname)")
+          # Record case study views exactly once, including when a visitor first grants consent.
+          prior = "if(/^\\/work\\/\\d/.test(location.pathname))event('case_study_view');"
+          if prior in js:
+              js = js.replace(prior, "")
+              anchor = "s.src='https://www.googletagmanager.com/gtag/js?id='+id}"
+              assert anchor in js, "Analytics loader changed"
+              js = js.replace(anchor, "s.src='https://www.googletagmanager.com/gtag/js?id='+id;if(/^\\/work\\/\\d/.test(location.pathname)&&document.querySelector('link[rel=canonical]'))gtag('event','case_study_view')}", 1)
+          ga.write_text(js, encoding="utf-8")
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__(convert_charrefs=True)
+                  self.scripts = []
+                  self.canonicals = []
+                  self.noindex = False
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "script" and a.get("src"):
+                      self.scripts.append(a["src"])
+                  if tag == "link" and "canonical" in a.get("rel", "").split():
+                      self.canonicals.append(a.get("href", ""))
+                  if tag == "meta" and a.get("name", "").lower() == "robots":
+                      self.noindex = "noindex" in a.get("content", "").lower()
+          def has_loader(src):
+              return src.split("?")[0].endswith("/blog-tools.js") or src.split("?")[0] == "blog-tools.js"
+          expected = set()
+          files = sorted(site.rglob("*.html"))
+          for p in files:
+              html = p.read_text(encoding="utf-8")
+              page = Page(html)
+              if not any(has_loader(s) for s in page.scripts):
+                  assert "</head>" in html, f"No head element: {p}"
+                  html = html.replace("</head>", '<link rel="stylesheet" href="/assets/blog-tools.css"><script defer src="/assets/blog-tools.js"></script></head>', 1)
+                  p.write_text(html, encoding="utf-8")
+                  page = Page(html)
+              assert sum(has_loader(s) for s in page.scripts) == 1, f"Duplicate analytics loader: {p}"
+              assert not any("googletagmanager.com/gtag/js" in s for s in page.scripts), f"Duplicate direct GA tag: {p}"
+              if page.noindex:
+                  continue
+              assert len(page.canonicals) == 1, f"Missing/duplicate canonical: {p}"
+              canonical = page.canonicals[0]
+              assert canonical.startswith(origin + "/"), f"Wrong canonical domain: {p}"
+              expected.add(canonical)
+          tree = ET.parse(site / "sitemap.xml")
+          sitemap = {el.text for el in tree.getroot().iter() if el.tag.rsplit("}",1)[-1] == "loc"}
+          assert sitemap == expected, f"Sitemap mismatch: missing {expected-sitemap}; extra {sitemap-expected}"
+          assert "Sitemap: https://candramind.com/sitemap.xml" in (site / "robots.txt").read_text(encoding="utf-8")
+          assert 'name="google-site-verification"' in (site / "index.html").read_text(encoding="utf-8"), "Legacy verification meta missing"
+          print(f"GA4 G-NKDSGNNJN9: {len(files)} HTML pages, consent preserved; Search Console: {len(expected)} indexable URLs validated")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
