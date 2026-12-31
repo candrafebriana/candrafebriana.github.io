@@ -623,6 +623,40 @@ jobs:
           assert '.prixa-case-hero img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain' in detail
           print("Normalized all case-card media frames; Prixa detail keeps its original square image.")
           PY
+      - name: Update homepage collaboration invitation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import unescape, escape
+          import re
+          p=Path("site/index.html")
+          page=p.read_text(encoding="utf-8")
+          def plain(value):
+              return " ".join(unescape(re.sub(r"<[^>]+>","",value)).replace("’","'").split())
+          old_heading="What I'd like to do next"
+          old_first="I'm looking for a senior role in commercial strategy, product marketing or partnerships."
+          old_second="I like being in the room when we decide what to promise a client. I also want to be there on Monday morning when the team works out how to deliver it."
+          heading="Good Ideas Deserve Good Company"
+          paragraphs=[
+              "I've always enjoyed conversations that challenge assumptions, connect seemingly unrelated ideas and occasionally lead to something bigger than anyone initially imagined.",
+              "Beyond my professional work, I'm equally interested in sharing knowledge, facilitating discussions, mentoring, coaching, delivering training and collaborating with people who want to solve meaningful problems.",
+              "The format matters less than the substance. Sometimes it takes a strategic partnership; sometimes, a workshop, a research project or simply a good conversation over coffee."
+          ]
+          headings=list(re.finditer(r'(<h[2-3]\b[^>]*>)(.*?)(</h[2-3]>)',page,re.S|re.I))
+          matches=[m for m in headings if plain(m[2])==old_heading]
+          assert len(matches)==1,"Expected one existing homepage collaboration heading"
+          m=matches[0]
+          tail=page[m.end():]
+          paras=re.match(r'(\s*)(<p\b[^>]*>)(.*?)(</p>)(\s*)(<p\b[^>]*>)(.*?)(</p>)',tail,re.S|re.I)
+          assert paras and plain(paras[3])==old_first and plain(paras[7])==old_second,"Existing collaboration paragraphs changed"
+          replacement=m[1]+escape(heading)+m[3]+paras[1]+paras[2]+escape(paragraphs[0])+paras[4]+paras[5]+paras[6]+escape(paragraphs[1])+paras[8]+paras[5]+paras[6]+escape(paragraphs[2])+paras[8]
+          revised=page[:m.start()]+replacement+tail[paras.end():]
+          assert revised.count(heading)==1
+          assert old_first not in plain(revised)
+          p.write_text(revised,encoding="utf-8")
+          print("Updated homepage collaboration heading and three approved paragraphs; surrounding layout and contact links preserved.")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
