@@ -1158,6 +1158,7 @@ jobs:
           cp -a site /tmp/r12-before
           unzip -q site-overlays/r12-corrective.zip
           python3 r12-release/apply.py site
+          python3 site-overlays/r3-refine.py site
       - name: HTTP and browser QA for 18 case studies and Work With Me
         shell: bash
         run: |
