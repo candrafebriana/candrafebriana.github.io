@@ -1193,10 +1193,13 @@ jobs:
               for width in (320,390,768,1024,1440):
                   page=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True)
                   page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
-                  assert page.goto(origin+'/collaborate.html',wait_until='domcontentloaded').ok
+                  assert page.goto(origin+'/collaborate.html',wait_until='load').ok
+                  page.evaluate('document.fonts.ready')
                   assert page.locator('.cm-service').count()==22
                   assert page.locator('.cm-topic').count()==16
-                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                  layout=page.evaluate("""()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.getBoundingClientRect().width>0).slice(0,20).map(e=>({tag:e.tagName,cls:String(e.className),id:e.id,right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width}))})""")
+                  print('Viewport diagnostic:',width,layout,flush=True)
+                  assert layout['scroll']<=layout['viewport'],layout
                   if width==390:
                       page.locator('.cm-menu').click()
                       assert page.locator('#main-nav').is_visible()
