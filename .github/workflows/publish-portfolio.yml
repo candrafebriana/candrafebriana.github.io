@@ -1150,6 +1150,8 @@ jobs:
           node --check site/assets/selected-work-v2.js
       - name: Integrate approved Profile Rebuild V2 and verify scoped release
         run: python3 site-overlays/profile-v2-production-overlay.py
+      - name: Fix 2026 infographic viewer close and keyboard behaviour
+        run: python3 site-overlays/infographic-viewer-overlay.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
