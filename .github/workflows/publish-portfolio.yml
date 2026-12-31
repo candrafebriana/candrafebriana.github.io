@@ -1,21 +1,16 @@
-name: Publish portfolio ZIP
+name: Work With Me — build-only staging
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - '*.zip'
-      - 'site-overlays/**'
-      - '.github/workflows/publish-portfolio.yml'
+    branches: ['staging/work-with-me']
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
-  group: pages
+  group: collaboration-staging-build
   cancel-in-progress: false
 
 jobs:
@@ -1152,19 +1147,86 @@ jobs:
         run: python3 site-overlays/profile-v2-production-overlay.py
       - name: Fix 2026 infographic viewer close and keyboard behaviour
         run: python3 site-overlays/infographic-viewer-overlay.py
-      - uses: actions/upload-pages-artifact@v3
+      - name: Verify and integrate approved collaboration payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '9662f68ce439931cb59b454bc940e2f79a3fcecfdc0cedbb97ae8255978f819c  site-overlays/collaboration-staging-payload.zip' | sha256sum -c -
+          unzip -q site-overlays/collaboration-staging-payload.zip
+          python3 site-overlays/collaboration-release/apply-collaboration.py site
+          node --check site/assets/collaboration/collaboration.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, xml.etree.ElementTree as ET
+          p=Path('site')
+          assert len(list(p.rglob('*.html')))==51
+          assert len([f for f in p.rglob('*') if f.is_file()])==155
+          assert len(json.loads((p/'assets/site-search-index.json').read_text()))==51
+          assert 'https://candramind.com/collaborate.html' in {x.text for x in ET.parse(p/'sitemap.xml').getroot().iter() if x.tag.endswith('}loc')}
+          assert (p/'assets/CandraFebrianaCollaborationProfile2027.pdf').stat().st_size==763810
+          print('Staging content, search, sitemap and PDF checks passed')
+          PY
+      - name: Browser smoke test on hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > /tmp/collaboration-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/collaborate.html > /dev/null && break; sleep 1; done
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from urllib.request import urlopen
+          import hashlib, json
+          origin='http://127.0.0.1:8765'
+          root=Path('site')
+          for p in root.rglob('*'):
+              if p.is_file():
+                  from urllib.parse import quote
+                  with urlopen(origin+'/'+quote(p.relative_to(root).as_posix()),timeout=15) as r:
+                      assert r.read()==p.read_bytes(),p
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              for width in (320,390,768,1024,1440):
+                  page=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True)
+                  page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(origin+'/') else route.abort())
+                  assert page.goto(origin+'/collaborate.html',wait_until='domcontentloaded').ok
+                  assert page.locator('.cm-service').count()==22
+                  assert page.locator('.cm-topic').count()==16
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                  if width==390:
+                      page.locator('.cm-menu').click()
+                      assert page.locator('#main-nav').is_visible()
+                      page.keyboard.press('Escape')
+                      assert not page.locator('#main-nav').is_visible()
+                  if width==1440:
+                      page.locator('#service-search').fill('PR')
+                      assert page.locator('.cm-service:visible').count()>0
+                      page.locator('#search-clear').click()
+                      assert page.locator('.cm-service:visible').count()==22
+                      page.locator('[data-open="service-19"]').click()
+                      page.locator('#service-19 [data-interest]').click()
+                      assert 'proposal' in page.locator('#email-enquiry').get_attribute('href').lower()
+                      assert 'proposal' in page.locator('#wa-enquiry').get_attribute('href').lower()
+                      page.locator('.cm-site-search input').fill('business coaching')
+                      page.locator('.cm-site-search button').click()
+                      page.locator('#cm-search-results a[href="/collaborate.html"]').first.wait_for()
+                      page.keyboard.press('Escape')
+                      pdf=page.locator('a[download][href="/assets/CandraFebrianaCollaborationProfile2027.pdf"]').first
+                      with page.expect_download() as info:
+                          pdf.click()
+                      assert hashlib.sha256(Path(info.value.path()).read_bytes()).digest()==hashlib.sha256((root/'assets/CandraFebrianaCollaborationProfile2027.pdf').read_bytes()).digest()
+                  page.close()
+              browser.close()
+          print('HTTP bytes, responsive layout, search, inquiry, menu and download smoke tests passed')
+          PY
+      - name: Upload build-only staging artifact (no deployment)
+        uses: actions/upload-artifact@v4
         with:
+          name: candramind-collaboration-staging
           path: site
-          name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy website
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          retention-days: 7
