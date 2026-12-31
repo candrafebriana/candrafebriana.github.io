@@ -360,6 +360,25 @@ jobs:
           assert total>=18, "Expected existing editorial labels were not found"
           print(f"Audited {len(paths)} HTML pages; {total} targeted replacements.")
           PY
+      - name: Preserve article illustration aspect ratios
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          site = Path("site")
+          css = '<style id="article-image-ratio-fix">article[data-post] figure.rice-figure img{display:block;width:100%;max-width:100%;height:auto!important;max-height:none!important;aspect-ratio:auto;object-fit:contain}</style>'
+          changed = []
+          for p in site.glob("*.html"):
+              s = p.read_text(encoding="utf-8")
+              if 'data-post=' not in s or 'rice-figure' not in s:
+                  continue
+              if 'id="article-image-ratio-fix"' not in s:
+                  assert "</head>" in s, p
+                  p.write_text(s.replace("</head>", css+"</head>", 1), encoding="utf-8")
+              changed.append(p.name)
+          assert "financial-inclusion-collective-business-personal-debt.html" in changed
+          print("Preserved intrinsic aspect ratios in:", ", ".join(changed))
+          PY
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
