@@ -1159,6 +1159,14 @@ jobs:
           unzip -q site-overlays/collaboration-release.zip
           python3 site-overlays/collaboration-release/apply-collaboration.py site
           node --check site/assets/collaboration/collaboration.js
+      - name: Apply approved R1 R2 corrective overlay and R3 refinement
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '39c4e2c45b36ff55e839acbdab040c31e6ef526a19e2764285966667840be6a4  site-overlays/r12-corrective.zip' | sha256sum -c -
+          unzip -q site-overlays/r12-corrective.zip
+          python3 r12-release/apply.py site
+          python3 site-overlays/r3-refine.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
