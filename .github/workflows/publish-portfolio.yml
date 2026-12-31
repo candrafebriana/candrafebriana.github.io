@@ -241,6 +241,8 @@ jobs:
           assert blog.count('src="/assets/blog-tools.js"')==1
           print(f"Editorial magazine: {len(articles)} archive articles, {min(3,len(articles))} featured, {min(4,len(articles))} homepage cards")
           PY
+      - name: Publish rice value chain article
+        run: python3 site-overlays/publish-rice-value-chain.py
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
