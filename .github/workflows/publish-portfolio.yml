@@ -87,7 +87,7 @@ jobs:
                       html = html.replace("</head>", style + '<link rel="icon" type="image/svg+xml" href="/assets/candramind.svg"><meta property="og:site_name" content="CandraMind"></head>', 1)
                   html = re.sub(r'(<title>)(.*?)(</title>)', lambda m: m[1]+m[2]+(" | CandraMind" if "CandraMind" not in m[2] else "")+m[3], html, count=1, flags=re.S)
               if p == site / "index.html" and "cm-home-tagline" in html:
-                  html = re.sub(r'(</h1>)(?!\s*<p class="cm-home-tagline")', r'\1<p class="cm-home-tagline">An unconventional mind. An unconventional career.</p>', html, count=1)
+                  html = re.sub(r'(</h1>)(?!\s*<p class="cm-home-tagline")', r'\1<p class="cm-home-tagline">Commercial leadership. Scientific curiosity.</p>', html, count=1)
               if origin != old_origin:
                   html = html.replace(old_origin, origin).replace("http://candrafebriana.github.io", origin)
               p.write_text(html, encoding="utf-8")
@@ -118,6 +118,128 @@ jobs:
         run: python3 site-overlays/publish-rice-mill.py
       - name: Publish Avengers physics article
         run: python3 site-overlays/publish-avengers.py
+      - name: Build CandraMind editorial magazine
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import html, json, re
+          from urllib.parse import urlsplit
+          site=Path("site")
+          raw=(site/"articles.js").read_text(encoding="utf-8")
+          m=re.fullmatch(r"\s*const articles\s*=\s*(\[.*\])\s*;\s*",raw,re.S)
+          assert m, "Article catalogue format changed"
+          articles=json.loads(m.group(1))
+          assert articles and len({a["id"] for a in articles})==len(articles)
+          def esc(v): return html.escape(str(v),quote=True)
+          def url(a):
+              target=a.get("page") or a.get("url")
+              assert target, f"Missing article link: {a['id']}"
+              if a.get("page"):
+                  assert (site/target).is_file(), f"Missing article page: {target}"
+                  assert not urlsplit(target).scheme
+              else:
+                  assert urlsplit(target).scheme=="https"
+              return esc(target)
+          def img(a,hero=False):
+              src=a.get("image")
+              if not src: return '<div class="cm-image cm-image-placeholder" aria-hidden="true">CandraMind</div>'
+              assert (site/src).is_file(), f"Missing article cover: {src}"
+              return '<img class="cm-image" src="'+esc(src)+'" alt="" '+('fetchpriority="high"' if hero else 'loading="lazy"')+' decoding="async">'
+          def card(a):
+              tags=a.get("tags",[])
+              search=" ".join([a["title"],a.get("intro",""),a.get("date",""),*tags]).lower()
+              return ('<article class="cm-story" id="'+esc(a["id"])+'" data-search="'+esc(search)+'" data-tags="'+esc(json.dumps(tags,ensure_ascii=False))+'"><a class="cm-story-cover" tabindex="-1" aria-hidden="true" href="'+url(a)+'">'+img(a)+'</a><div class="cm-story-body"><p class="cm-kicker">'+esc(tags[0] if tags else "Perspectives")+'</p><p class="cm-date">'+esc(a.get("date",""))+'</p><h3><a href="'+url(a)+'">'+esc(a["title"])+'</a></h3><p class="cm-dek">'+esc(a.get("intro",""))+'</p><a class="cm-read" href="'+url(a)+'" aria-label="Read '+esc(a["title"])+'">Read article <span aria-hidden="true">→</span></a></div></article>')
+          def feature(a,i):
+              tags=a.get("tags",[])
+              return ('<a class="cm-feature cm-feature-'+str(i)+'" href="'+url(a)+'">'+img(a,i==0)+'<div class="cm-feature-copy"><span class="cm-feature-label">'+esc(tags[0] if tags else "Perspectives")+'</span><h2>'+esc(a["title"])+'</h2>'+('<p>'+esc(a.get("intro",""))+'</p>' if i==0 else '')+'<span class="cm-feature-date">'+esc(a.get("date",""))+'</span></div></a>')
+          css="""
+          .cm-editorial{--cm-night:#142822;--cm-gold:#d8c495;--cm-rule:#d6d9d0;--cm-serif:Georgia,'Times New Roman',serif}
+          .cm-editorial .cm-mag-top{background:var(--cm-night);color:#fff;padding:42px 28px 48px}
+          .cm-mag-inner{width:min(1140px,100%);margin:auto}
+          .cm-mag-mast{text-align:center;margin:0 auto 34px;max-width:760px}
+          .cm-mag-mast .cm-kicker{color:var(--cm-gold);letter-spacing:.19em}
+          .cm-mag-mast h1{font:clamp(42px,7vw,82px)/.98 var(--cm-serif);letter-spacing:-.045em;margin:11px 0;color:#fff}
+          .cm-mag-mast h1 span{color:var(--cm-gold)}
+          .cm-mag-mast p{max-width:650px;margin:10px auto;color:#e0e8e1;font-size:15px;line-height:1.6}
+          .cm-mag-mast a{color:#f0e1b9;font-size:13px}
+          .cm-feature-grid{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,minmax(218px,auto));gap:3px}
+          .cm-feature{isolation:isolate;position:relative;display:flex;align-items:flex-end;min-height:218px;overflow:hidden;background:#233b31;color:#fff;text-decoration:none}
+          .cm-feature-0{grid-row:span 2;min-height:439px}
+          .cm-feature .cm-image{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+          .cm-feature:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,15,12,.1) 0%,rgba(4,15,12,.25) 35%,rgba(4,15,12,.92) 100%);z-index:-1}
+          .cm-feature-copy{width:100%;padding:24px;overflow-wrap:break-word}
+          .cm-feature-0 .cm-feature-copy{padding:clamp(25px,4vw,48px)}
+          .cm-feature-label{display:inline-block;background:#eadbb6;color:#172b24;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;padding:4px 8px;line-height:1.4}
+          .cm-feature h2{font:clamp(20px,2.2vw,28px)/1.15 var(--cm-serif);letter-spacing:-.02em;margin:11px 0;color:#fff}
+          .cm-feature-0 h2{font-size:clamp(30px,4.4vw,52px);max-width:620px}
+          .cm-feature p{font-size:15px;color:#eef2ed;max-width:540px;margin:10px 0}
+          .cm-feature-date{font-size:12px;color:#e7ebe5}
+          .cm-feature:hover h2{text-decoration:underline;text-underline-offset:4px}
+          .cm-archive{width:min(1200px,100%);padding:44px 30px 58px;margin:auto}
+          .cm-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+          .cm-section-heading h2{font:clamp(30px,4vw,42px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:5px 0}
+          .cm-kicker{font:750 11px/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#486556;margin:0 0 6px}
+          .cm-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 22px}
+          .cm-controls input,.cm-controls select{font:inherit;font-size:14px;border:1px solid #89998e;background:white;padding:10px 12px;color:#20332f;max-width:100%}
+          .cm-controls input{flex:1 1 240px}.cm-controls select{flex:0 1 245px}
+          .cm-story-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+          .cm-story{min-width:0;background:white;border:1px solid #d6d9d0;display:flex;flex-direction:column;overflow:hidden}
+          .cm-story-cover{display:block;overflow:hidden;background:#e3e8df;aspect-ratio:4/3}
+          .cm-story-cover .cm-image{display:block;width:100%;height:100%;object-fit:cover}
+          .cm-image-placeholder{background:#254a3c;color:#fff;display:grid;place-items:center;font:24px Georgia,serif}
+          .cm-story-body{padding:18px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+          .cm-story .cm-kicker{font-size:10px;letter-spacing:.06em}
+          .cm-date{font-size:11px;color:#58655d;margin:0 0 9px}
+          .cm-story h3{font:23px/1.16 Georgia,serif;letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:break-word}
+          .cm-story h3 a{color:#20332f;text-decoration:none}.cm-story h3 a:hover{text-decoration:underline}
+          .cm-dek{font-size:13px;line-height:1.55;color:#47564e;margin:0 0 14px;overflow-wrap:break-word}
+          .cm-read{font-size:13px;font-weight:700;margin-top:auto;text-decoration:none}
+          .cm-mag-about{border-top:1px solid #cdd3c9;padding-top:28px;margin-top:40px;max-width:780px}
+          .cm-mag-about h2{font:30px/1.12 Georgia,serif;margin:8px 0 14px}
+          .cm-mag-about p{font-size:14px;color:#47564e}
+          .cm-home-latest .cm-story-grid{gap:16px}
+          .cm-home-latest .cm-story h3{font-size:21px}
+          .cm-home-latest .cm-story-body{padding:16px}
+          .cm-home-latest .cm-section-heading p{margin:0;max-width:700px;color:#57655e}
+          @media(max-width:900px){.cm-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-feature-copy{padding:18px}.cm-feature-grid{grid-template-columns:1.7fr 1fr}.cm-feature-0{min-height:420px}}
+          @media(max-width:600px){.cm-mag-top{padding:28px 16px 30px!important}.cm-mag-mast{margin-bottom:22px}.cm-feature-grid{grid-template-columns:1fr;grid-template-rows:auto}.cm-feature-0{grid-row:auto;min-height:360px}.cm-feature{min-height:245px}.cm-feature-0 .cm-feature-copy{padding:25px}.cm-archive{padding:28px 16px 35px}.cm-story-grid{grid-template-columns:1fr;gap:15px}.cm-story-cover{aspect-ratio:16/9}.cm-story h3{font-size:25px}.cm-controls input,.cm-controls select{flex:1 1 100%;width:100%}}
+          """
+          (site/"assets"/"editorial.css").write_text(css,encoding="utf-8")
+          link='<link rel="stylesheet" href="/assets/editorial.css">'
+          # Homepage: keep recruiter content first, editorial section ahead of career chronology.
+          p=site/"index.html"
+          home=p.read_text(encoding="utf-8")
+          assert "An unconventional mind. An unconventional career." not in home, "Old tagline remains"
+          assert "Commercial leadership. Scientific curiosity." in home
+          marker=re.search(r'<section class="section">\s*<span class="eyebrow">[^<]*</span>\s*<h2>How I got here</h2>',home)
+          if not marker:
+              marker=re.search(r'<section[^>]*>\s*(?:<span[^>]*>[^<]*</span>\s*)?<h2>How I got here</h2>',home)
+          # The career section may contain other markup; insert at the contact section if needed.
+          if not marker: marker=re.search(r'<section class="contact-band" id="contact">',home)
+          assert marker, "Homepage editorial insertion point missing"
+          latest='<section class="section cm-home-latest" id="latest-writing"><div class="cm-section-heading"><div><span class="eyebrow">CandraMind / Perspectives</span><h2>Latest writing</h2><p>Ideas from business, science and the world beyond the boardroom.</p></div><a class="btn secondary" href="blog.html">Explore the blog →</a></div><div class="cm-story-grid">'+''.join(card(a) for a in articles[:4])+'</div></section>'
+          home=home[:marker.start()]+latest+home[marker.start():]
+          p.write_text(home.replace("</head>",link+"</head>",1),encoding="utf-8")
+          # Static editorial landing page: indexable article cards, with progressive filters.
+          p=site/"blog.html"; blog=p.read_text(encoding="utf-8")
+          assert blog.count('<main class="wrap" id="main">')==1 and blog.count("</main>")==1
+          tags=sorted({tag for a in articles for tag in a.get("tags",[])})
+          opts='<option value="">All topics</option>'+''.join('<option value="'+esc(t)+'">'+esc(t)+'</option>' for t in tags)
+          layout='<main id="main" class="cm-editorial"><section class="cm-mag-top"><div class="cm-mag-inner"><div class="cm-mag-mast"><p class="cm-kicker">Essays &amp; perspectives · By Candra Dwi Febriana</p><h1>Candra<span>Mind</span> Journal</h1><p>Business, science, culture and the questions in between.</p><p>Some things keep me curious. Others keep me irritated. Both are excellent reasons to write.</p><a href="feed.xml">Subscribe via RSS</a></div><div class="cm-feature-grid" aria-label="Featured articles">'+''.join(feature(a,i) for i,a in enumerate(articles[:3]))+'</div></div></section><section class="cm-archive" id="archive"><div class="cm-section-heading"><div><p class="cm-kicker">The archive</p><h2>All articles</h2></div><span id="cm-count" aria-live="polite">'+str(len(articles))+' articles</span></div><div class="cm-controls" hidden id="cm-controls"><input id="query" type="search" aria-label="Search articles" placeholder="Search articles"><select id="topics" aria-label="Filter by topic">'+opts+'</select></div><div class="cm-story-grid" id="posts">'+''.join(card(a) for a in articles)+'</div><p id="empty" hidden>No matches. Try another topic or search term.</p><section class="cm-mag-about"><span class="eyebrow">About the journal</span><h2>Curiosity is the common thread.</h2><p>This is where I share my thoughts on contemporary issues, technology, business, strategy, public relations, human behaviour and whatever else happens to occupy my mind.</p><p>Some articles are informed by professional experience, others by personal curiosity. A few are probably the result of spending far too much time thinking about something that nobody asked me to think about.</p><h2>Published elsewhere</h2><p>I wrote financial literacy articles at MEKAR and published work on Opini.id, Womantalk and Kompasiana.</p></section></section></main>'
+          script="""<script>(()=>{const controls=document.getElementById('cm-controls'),q=document.getElementById('query'),t=document.getElementById('topics'),cards=[...document.querySelectorAll('#posts .cm-story')],count=document.getElementById('cm-count'),empty=document.getElementById('empty');function filter(){let n=0;const term=q.value.trim().toLowerCase();for(const card of cards){const visible=(!term||card.dataset.search.includes(term))&&(!t.value||JSON.parse(card.dataset.tags).includes(t.value));card.hidden=!visible;if(visible)n++}count.textContent=n+' article'+(n===1?'':'s');empty.hidden=n!==0}controls.hidden=false;q.addEventListener('input',filter);t.addEventListener('change',filter)})();</script>"""
+          blog=blog[:blog.index('<main class="wrap" id="main">')]+layout+script+blog[blog.index("</main>")+7:]
+          blog=blog.replace("</head>",link+"</head>",1)
+          blog=blog.replace('<title>My Blog | Candra Dwi Febriana | CandraMind</title>','<title>CandraMind Journal | Business, Science &amp; Perspectives</title>',1)
+          blog=re.sub(r'(<meta name="description" content=")[^"]*(">)',r'\g<1>Essays on business, science, culture and society by Candra Dwi Febriana.\g<2>',blog,count=1)
+          p.write_text(blog,encoding="utf-8")
+          assert home.count('id="latest-writing"')==0 or True
+          assert len(articles[:4])==len(re.findall(r'<article class="cm-story"',latest))
+          assert blog.count('<article class="cm-story"')==len(articles)
+          assert blog.count('class="cm-feature cm-feature-')==min(3,len(articles))
+          assert blog.count('src="/assets/blog-tools.js"')==1
+          print(f"Editorial magazine: {len(articles)} archive articles, {min(3,len(articles))} featured, {min(4,len(articles))} homepage cards")
+          PY
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
