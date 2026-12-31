@@ -523,12 +523,19 @@ jobs:
           asset=Path("site-overlays/assets/candramind-social-preview.jpg")
           assert asset.is_file() and asset.read_bytes().startswith(b'\xff\xd8'), "Missing social preview JPEG"
           shutil.copyfile(asset,site/"assets/candramind-social-preview.jpg")
+          import struct
+          hd=Path("site-overlays/assets/candramind-social-preview-hd.png")
+          data=hd.read_bytes()
+          assert data[:8]==b'\x89PNG\r\n\x1a\n'
+          assert struct.unpack(">II",data[16:24])==(1731,909)
+          assert len(data)<5_000_000
+          shutil.copyfile(hd,site/"assets/candramind-social-preview-hd.png")
           p=site/"index.html"
           page=p.read_text(encoding="utf-8")
           title="CandraMind | Work, Ideas & Perspectives"
           desc="Professional journeys, business insights, scientific curiosity and personal reflections by Candra Dwi Febriana."
-          image="https://candramind.com/assets/candramind-social-preview.jpg"
-          og={"og:title":title,"og:description":desc,"og:url":"https://candramind.com/","og:type":"website","og:site_name":"CandraMind","og:image":image,"og:image:secure_url":image,"og:image:type":"image/jpeg","og:image:width":"1200","og:image:height":"630","og:image:alt":"CandraMind — Where experience meets curiosity. Business, Science, Society and Life, with a circular portrait of Candra Dwi Febriana."}
+          image="https://candramind.com/assets/candramind-social-preview-hd.png"
+          og={"og:title":title,"og:description":desc,"og:url":"https://candramind.com/","og:type":"website","og:site_name":"CandraMind","og:image":image,"og:image:secure_url":image,"og:image:type":"image/png","og:image:width":"1731","og:image:height":"909","og:image:alt":"CandraMind — Where experience meets curiosity. Business, Science, Society and Life, with a circular portrait of Candra Dwi Febriana."}
           tw={"twitter:card":"summary_large_image","twitter:title":title,"twitter:description":desc,"twitter:image":image,"twitter:image:alt":og["og:image:alt"]}
           class Meta(HTMLParser):
               def __init__(self,s):
