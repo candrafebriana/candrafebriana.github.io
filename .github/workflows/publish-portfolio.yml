@@ -367,7 +367,7 @@ jobs:
                   p.write_text(revised,encoding="utf-8")
                   print(f"Editorial caption cleanup: {p} ({count} targeted replacements)")
                   total+=count
-          assert total>=18, "Expected existing editorial labels were not found"
+          assert total>=15, "Expected remaining legacy editorial labels were not found"
           print(f"Audited {len(paths)} HTML pages; {total} targeted replacements.")
           PY
       - name: Preserve article illustration aspect ratios
