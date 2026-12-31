@@ -950,6 +950,35 @@ jobs:
           print(f"Global navigation and search installed on {len(changed)} pages; indexed {len(index)} public content pages.")
           PY
           node --check site/assets/site-search.js
+      - name: Install approved authentic homepage photo collage V2
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re, shutil
+          p = Path("site/index.html")
+          source = Path("site-overlays/assets/candramind-hero-collage-v2.webp")
+          data = source.read_bytes()
+          assert len(data) == 307898 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+          assert hashlib.sha256(data).hexdigest() == "87b226b503e522de74a93166c8c00560ecf8e476ac5659eaba97a0590220d5bb"
+          dest = Path("site/assets/candramind-hero-collage-v2.webp")
+          shutil.copyfile(source, dest)
+          html = p.read_text(encoding="utf-8")
+          hero = re.search(r'<section\b[^>]*\bclass="[^"]*\bhero\b[^"]*"[^>]*>.*?</section>', html, re.S)
+          assert hero, "Homepage hero not found"
+          imgs = list(re.finditer(r'<img\b[^>]*>', hero[0], re.I))
+          assert len(imgs) == 1, "Expected one original hero photograph"
+          old = imgs[0]
+          image = '<img src="/assets/candramind-hero-collage-v2.webp" class="cm-home-collage" alt="Nine original photographs of Candra, business workshops, industrial and agricultural field visits, friends, Balinese culture, Jakarta and his cat Barbara." width="1000" height="1000" fetchpriority="high" decoding="async">'
+          revised = hero[0][:old.start()] + image + hero[0][old.end():]
+          html = html[:hero.start()] + revised + html[hero.end():]
+          css = '<style id="cm-authentic-hero-collage">.hero .cm-home-collage{display:block;width:100%;height:auto;max-height:none;max-width:none;object-fit:contain;aspect-ratio:1/1}.hero figure:has(.cm-home-collage){margin:0;min-width:0}@media(max-width:700px){.hero .cm-home-collage{width:100%;max-width:600px;margin-inline:auto}}</style>'
+          assert html.count("</head>") == 1
+          html = html.replace("</head>", css + "</head>", 1)
+          assert html.count('src="/assets/candramind-hero-collage-v2.webp"') == 1
+          p.write_text(html, encoding="utf-8")
+          print("Approved 9-photo authentic homepage collage installed; all other content preserved.")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
