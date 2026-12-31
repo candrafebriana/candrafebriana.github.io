@@ -983,6 +983,8 @@ jobs:
           p.write_text(html, encoding="utf-8")
           print("Approved 9-photo authentic homepage collage installed; all other content preserved.")
           PY
+      - name: Install eight approved Selected Work hero images
+        run: python3 site-overlays/selected-work-hero-overlay.py
       - name: Verify Selected Work V3 and check residual confidentiality
         shell: bash
         run: |
