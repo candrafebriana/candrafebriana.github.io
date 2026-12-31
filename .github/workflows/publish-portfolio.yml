@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        id: pages
       - name: Extract approved website package
         shell: bash
         run: |
@@ -54,6 +55,58 @@ jobs:
               html = html.replace("</head>", css + "</head>", 1).replace("Four of twelve career chapters", "Five of twelve career chapters", 1).replace(anchor, anchor + card, 1)
               p.write_text(html, encoding="utf-8")
           assert "career/00.html" in p.read_text(encoding="utf-8")
+          PY
+      - name: Apply CandraMind brand and active-domain metadata
+        shell: bash
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          site = Path("site")
+          old_origin = "https://candrafebriana.github.io"
+          new_origin = "https://candramind.com"
+          host = urlsplit(os.environ.get("PAGES_BASE_URL", "")).hostname
+          origin = new_origin if host == "candramind.com" else ("https://www.candramind.com" if host == "www.candramind.com" else old_origin)
+          favicon = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#142c26"/><path d="M19 18a16 16 0 1 0 0 28" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M27 44V21l10 15 10-15v23" fill="none" stroke="#cfb783" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+          (site / "assets" / "candramind.svg").write_text(favicon, encoding="utf-8")
+          style = """<style id="candramind-brand-style">.nav a.brand{font-family:Georgia,serif;letter-spacing:-.02em;font-size:clamp(21px,2.3vw,29px);font-weight:700;white-space:nowrap}.nav a.brand .cm-accent{color:inherit;opacity:.76}.cm-home-tagline{font:italic clamp(17px,1.7vw,21px)/1.4 Georgia,serif;color:var(--muted,#496158);margin:0 0 18px}.cm-home-tagline::before{content:"";display:inline-block;width:20px;border-top:2px solid #a38a57;margin-right:9px;vertical-align:middle}</style>"""
+          brand_count = 0
+          for p in site.rglob("*.html"):
+              html = p.read_text(encoding="utf-8")
+              # Preserve site author, personal identity, content, existing URLs until cutover.
+              html, n = re.subn(r'(<a\b[^>]*\bclass="brand"[^>]*>)\s*CANDRA D\. FEBRIANA\s*(</a>)', r'\g<1>Candra<span class="cm-accent">Mind</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"> by Candra Dwi Febriana</span>\g<2>', html)
+              brand_count += n
+              if "</head>" in html and n:
+                  if 'id="candramind-brand-style"' not in html:
+                      html = html.replace("</head>", style + '<link rel="icon" type="image/svg+xml" href="/assets/candramind.svg"><meta property="og:site_name" content="CandraMind"></head>', 1)
+                  html = re.sub(r'(<title>)(.*?)(</title>)', lambda m: m[1]+m[2]+(" | CandraMind" if "CandraMind" not in m[2] else "")+m[3], html, count=1, flags=re.S)
+              if p == site / "index.html" and "cm-home-tagline" in html:
+                  html = re.sub(r'(</h1>)(?!\s*<p class="cm-home-tagline")', r'\1<p class="cm-home-tagline">An unconventional mind. An unconventional career.</p>', html, count=1)
+              if origin != old_origin:
+                  html = html.replace(old_origin, origin)
+              p.write_text(html, encoding="utf-8")
+          assert brand_count > 0, "Expected portfolio branding not found"
+          if origin != old_origin:
+              for p in site.rglob("*"):
+                  if not p.is_file() or p.suffix.lower() not in {".xml", ".txt", ".json", ".webmanifest"}:
+                      continue
+                  if p.name not in {"sitemap.xml", "robots.txt", "feed.xml", "rss.xml", "atom.xml", "manifest.json", "site.webmanifest"}:
+                      continue
+                  content = p.read_text(encoding="utf-8")
+                  # Preserve feed item GUIDs and Atom entry IDs so subscribers do not receive duplicates.
+                  protected = re.compile(r'<(?:guid|id)(?:\s[^>]*)?>.*?</(?:guid|id)>', re.S | re.I)
+                  segments = protected.split(content)
+                  ids = protected.findall(content)
+                  merged = []
+                  for i, segment in enumerate(segments):
+                      merged.append(segment.replace(old_origin, origin))
+                      if i < len(ids):
+                          merged.append(ids[i])
+                  p.write_text("".join(merged), encoding="utf-8")
+          print(f"CandraMind branding applied to {brand_count} navigation elements; active origin {origin}")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
