@@ -788,6 +788,8 @@ jobs:
           assert dest.read_bytes()==(source/docs["collaboration"][0]).read_bytes()
           print("All three approved PDFs installed. Previous CV and portfolio URLs preserved.")
           PY
+      - name: Sort career newest-first and install two original logo heroes
+        run: python3 site-overlays/career-overlay.py
       - name: Install accessible global navigation and site search
         shell: bash
         run: |
