@@ -1022,6 +1022,77 @@ jobs:
           PY
       - name: Install eight approved Selected Work hero images
         run: python3 site-overlays/selected-work-hero-overlay.py
+      - name: Publish approved Abler Nordic climate finance story
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html import escape, unescape
+          import re, json
+          site=Path("site")
+          p=site/"work/05.html"
+          title="Making Climate Finance Work for Smallholder Farmers"
+          old="When the Numbers Fell Short"
+          desc="Implementing agricultural financing with Abler Nordic, delivering over IDR 2 billion in cumulative loan disbursements and navigating the operational complexities of climate finance for Indonesian smallholders."
+          prior="An agricultural lending assignment taught me how to maintain a working relationship with a financing partner when delivery fell short of plan."
+          metric="IDR 2B+ cumulative loan disbursement"
+          body="""<p>Farmers need money to buy fertilisers months before their crops generate any income. It sounds like a straightforward financing problem until you consider seasonal cash flows, geographical distances, limited financial records and the logistics of getting agricultural inputs to hundreds of individual farms.</p>
+          <p>In October 2024, I took on growth financing responsibilities at Koltiva, overseeing the implementation of an agricultural financing initiative with Abler Nordic, a Norwegian impact investment fund manager.</p>
+          <h2>Putting climate finance into practice</h2>
+          <p>Abler Nordic's Climate Smart Fund was established with US$10 million in pilot funding from Norway's Ministry of Climate and Environment. In December 2024, <a href="https://www.norfund.no/climate-smart-fund-scales-to-tackle-deforestation-and-climate-adaptation-in-indonesia/">Norfund reported</a> that Koltiva was among its partners providing climate-adaptive financing to coffee and cocoa farmers in Indonesia. The fund subsequently announced an ambition to expand to US$40 million.</p>
+          <p>My responsibility was on the implementation side, translating financing commitments into agricultural loans that farmers could actually access.</p>
+          <p>This involved coordinating farmer data, loan processing, agricultural input procurement, distribution, field operations and repayment monitoring through Koltiva's digital financial ecosystem.</p>
+          <p>During my assignment, the programme recorded cumulative loan disbursements of more than IDR 2 billion, alongside wider programme engagement involving over 1,000 smallholder farmers.</p>
+          <div class="panel"><span class="eyebrow">Programme implementation · 2024–2025</span><p><strong>IDR 2B+ cumulative loan disbursements</strong><br><strong>1,000+ smallholder farmers</strong> engaged across the wider programme.</p><p class="note">Programme figures from my implementation records; wider engagement is not a count of borrowers. The US$10 million pilot and US$40 million expansion ambition refer to the broader Climate Smart Fund, not funds under my personal management.</p></div>
+          <p>Interestingly, this assignment brought together two seemingly unrelated chapters of my career: institutional financing at Kredit Pintar and warehouse and distribution management at Super Indo. I certainly hadn't expected those two experiences to become equally relevant in agricultural development.</p>
+          <h2>Managing expectations when reality intervenes</h2>
+          <p>Although we achieved tangible disbursement results, we did not reach the original financing ambition. Scaling an agricultural loan portfolio requires more than farmer demand and a functioning digital platform. Capital availability, operational readiness and agricultural cycles must also align.</p>
+          <p>Throughout the assignment, I maintained constructive communication with Abler Nordic, discussing implementation progress, portfolio performance, operational constraints and alternative financing options.</p>
+          <p>Client management is rather pleasant when there is good news to share. It requires considerably more judgement when there isn't.</p>
+          <p>This experience strengthened my understanding of agricultural finance, portfolio management and international institutional relationships. It also reinforced something I now consider essential when designing development programmes: commercial and financial feasibility must be examined as seriously as the intended social and environmental impact.</p>
+          <h2>Further reading</h2>
+          <ul><li><a href="https://www.norfund.no/climate-smart-fund-scales-to-tackle-deforestation-and-climate-adaptation-in-indonesia/">Norfund — Climate Smart Fund scales to tackle deforestation and climate adaptation in Indonesia</a> (13 December 2024).</li><li><a href="https://www.ablernordic.com/news/blended-finance-initiative-launched-to-combat-defo/">Abler Nordic — Blended Finance Initiative Launched to Combat Deforestation and Support Smallholders</a> (31 March 2025; broader fund context).</li><li><a href="https://www.koltiva.com/post/why-closed-loop-financial-inclusion-is-the-missing-link-in-smallholder-input-access">Koltiva — Closing the Last-Mile Gap in Smallholder Input Access</a> (background on the closed-loop financing model).</li></ul>"""
+          for f in site.rglob("*.html"):
+              s=f.read_text(encoding="utf-8")
+              t=s.replace(old,title).replace(prior,desc)
+              if f==p or f==site/"work/index.html" or f==site/"index.html":
+                  t=t.replace("Koltiva · Growth financing · 2024–2025","Koltiva × Abler Nordic · 2024–2025").replace("Financing implemented; original target not met",metric)
+              if f==p:
+                  marker=r'(<article class="article-body">\s*<figure\b[^>]*>.*?</figure>).*?(<nav aria-label="Adjacent stories")'
+                  t,n=re.subn(marker,lambda m:m[1]+"\n"+body+"\n"+m[2],t,count=1,flags=re.S)
+                  assert n==1,"Article hero or navigation missing"
+                  for attr,key,value in [("name","description",desc),("property","og:title",title),("property","og:description",desc)]:
+                      pat=r'<meta\b(?=[^>]*\b'+attr+r'=["\x27]'+re.escape(key)+r'["\x27])[^>]*>'
+                      tag='<meta '+attr+'="'+key+'" content="'+escape(value,quote=True)+'">'
+                      t,n=re.subn(pat,lambda _:tag,t,count=1,flags=re.I)
+                      if not n:t=t.replace("</head>",tag+"</head>",1)
+                  # Use the restored archival hero for sharing metadata.
+                  tag='<meta property="og:image" content="https://candramind.com/assets/A012.jpg">'
+                  t,n=re.subn(r'<meta\b(?=[^>]*\bproperty=["\x27]og:image["\x27])[^>]*>',lambda _:tag,t,count=1,flags=re.I)
+                  if not n:t=t.replace("</head>",tag+"</head>",1)
+              if t!=s:f.write_text(t,encoding="utf-8")
+          searchfile=site/"assets/site-search-index.json"
+          index=json.loads(searchfile.read_text(encoding="utf-8"))
+          from html.parser import HTMLParser
+          class Text(HTMLParser):
+              def __init__(self,source):
+                  super().__init__(convert_charrefs=True); self.parts=[]; self.feed(source)
+              def handle_data(self,data):self.parts.append(data)
+          for row in index:
+              for key in ("title","description","text"):
+                  if isinstance(row.get(key),str):row[key]=row[key].replace(old,title).replace(prior,desc)
+              if row["url"]=="/work/05.html":
+                  row.update(title=title,description=desc,text=" ".join(" ".join(Text(body).parts).split()))
+          assert sum(row["url"]=="/work/05.html" and row["title"]==title for row in index)==1
+          searchfile.write_text(json.dumps(index,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+          article=p.read_text(encoding="utf-8")
+          archive=(site/"work/index.html").read_text(encoding="utf-8")
+          assert title in article and title in archive and desc in archive and metric in archive
+          assert "A012.jpg" in article and article.count('class="cm-restored-work-hero"')==1
+          assert all(x in article for x in ("IDR 2 billion","1,000 smallholder","US$10 million","US$40 million","norfund.no/","abler nordic".title()))
+          assert not re.search(r'\b(?:500[,.]?000|half.million)\b',article,re.I),"Internal target must remain private"
+          print("Approved Abler Nordic story, achievement highlights, source links, card, related story titles and search index installed.")
+          PY
       - name: Verify Selected Work V3 and check residual confidentiality
         shell: bash
         run: |
@@ -1059,7 +1130,9 @@ jobs:
           for p in site.rglob("*.html"):
               if re.search(r'\bAbler\b',p.read_text(encoding="utf-8"),re.I):residual.append(str(p.relative_to(site)))
           print("Residual partner-name matches in published HTML:",residual)
-          assert not any(p.startswith("work/") or p in ("index.html","career/10.html") for p in residual),residual
+          allowed={"work/05.html","work/index.html","index.html"}
+          assert set(residual)<=allowed,residual
+          assert "work/05.html" in residual and "work/index.html" in residual,residual
           if shutil.which("pdftotext"):
               for p in site.rglob("*.pdf"):
                   r=subprocess.run(["pdftotext",str(p),"-"],capture_output=True,text=True,errors="replace")
