@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '*.zip'
+      - 'site-overlays/**'
       - '.github/workflows/publish-portfolio.yml'
 
 permissions:
@@ -113,6 +114,8 @@ jobs:
           assert (site / "assets" / "candramind.svg").is_file()
           print(f"CandraMind branding applied to {brand_count} navigation elements; active origin {origin}")
           PY
+      - name: Publish rice economy article
+        run: python3 site-overlays/publish-rice-mill.py
       - name: Validate Analytics and Search Console coverage
         shell: bash
         run: |
