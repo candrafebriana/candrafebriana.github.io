@@ -1167,6 +1167,36 @@ jobs:
           unzip -q site-overlays/r12-corrective.zip
           python3 r12-release/apply.py site
           python3 site-overlays/r3-refine.py site
+      - name: Apply F3 flagship case studies and KEB Hana visual
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '5fe28db375b28ab4eb0d2ae4b782efbef3fee2f3d044012f498d32a82aceb8c9  site-overlays/f3-flagships.zip' | sha256sum -c -
+          unzip -q site-overlays/f3-flagships.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, hashlib, shutil, xml.etree.ElementTree as ET
+          root=Path('site'); payload=Path('f3-release')
+          manifest=json.loads((payload/'manifest.json').read_text())
+          sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          for name, hashes in manifest['modified'].items():
+              dst=root/name; src=payload/'site'/name
+              assert (sha(dst) if dst.exists() else None)==hashes['before'], ('baseline mismatch', name)
+              assert sha(src)==hashes['after'], ('payload mismatch', name)
+          for name, hashes in manifest['modified'].items():
+              dst=root/name; dst.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(payload/'site'/name,dst)
+              assert sha(dst)==hashes['after'], name
+          assert len(list(root.rglob('*.html')))==53
+          assert len([p for p in root.rglob('*') if p.is_file()])==161
+          assert len(json.loads((root/'assets/site-search-index.json').read_text()))==53
+          assert (root/'work/index.html').read_text().count('class="sw-card"')==20
+          assert (root/'work/index.html').read_text().count('data-tier="flagship"')==8
+          for n in ('01','19','20'):
+              assert (root/'work'/f'{n}.html').exists()
+          ET.parse(root/'sitemap.xml')
+          print('F3 verified: 20 cases, 8 flagships, 53 search records, 161 files; all baseline and overlay hashes passed')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
