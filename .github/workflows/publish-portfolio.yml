@@ -38,6 +38,8 @@ jobs:
           test -d site/assets
           test -d site/career
           test -d site/work
+      - name: Apply approved Selected Work V3 editorial overlay
+        run: python3 site-overlays/candramind-selected-work-v3.py
       - name: Add academic foundations to homepage
         shell: bash
         run: |
@@ -295,7 +297,7 @@ jobs:
           assert data[:4]==b"RIFF" and data[8:12]==b"WEBP", "Expected a WebP image"
           shutil.copyfile(source,site/"assets/prixa-jica-hero.webp")
           alt="Conceptual illustration of digital product research in Indonesia, showing a smartphone and analytical graphics."
-          caption="AI-generated conceptual illustration; not a photograph of the Prixa–JICA research project."
+          caption="Conceptual illustration of market research and digital product adoption; not a photograph of the Prixa project."
           url="/assets/prixa-jica-hero.webp"
           p=site/"work/14.html"
           page=p.read_text(encoding="utf-8")
@@ -311,7 +313,7 @@ jobs:
               candidates=[c for c in re.findall(r'<article\b[^>]*>.*?</article>',text,re.S) if re.search(r'href="(?:\.\./)?work/14\.html"',c)]
               assert len(candidates)==1, f"Expected one Story 14 card: {target}"
               old=candidates[0]
-              new,n=re.subn(r'<div class="typographic">.*?</div>',lambda _: '<figure class="prixa-card-figure"><img src="'+url+'" class="cover" alt="'+alt+'" width="1000" height="1000" loading="lazy" decoding="async"><figcaption>AI-generated conceptual illustration.</figcaption></figure>',old,count=1,flags=re.S)
+              new,n=re.subn(r'<div class="typographic">.*?</div>',lambda _: '<figure class="prixa-card-figure"><img src="'+url+'" class="cover" alt="'+alt+'" width="1000" height="1000" loading="lazy" decoding="async"><figcaption>Conceptual illustration of market research and digital product adoption; not a photograph of the Prixa project.</figcaption></figure>',old,count=1,flags=re.S)
               assert n==1, f"Story 14 placeholder not found: {target}"
               text=text.replace(old,new,1)
               target.write_text(text,encoding="utf-8")
@@ -980,6 +982,51 @@ jobs:
           assert html.count('src="/assets/candramind-hero-collage-v2.webp"') == 1
           p.write_text(html, encoding="utf-8")
           print("Approved 9-photo authentic homepage collage installed; all other content preserved.")
+          PY
+      - name: Verify Selected Work V3 and check residual confidentiality
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import json, re, subprocess, shutil
+          site=Path("site")
+          class Headings(HTMLParser):
+              def __init__(self,source):
+                  super().__init__(convert_charrefs=True)
+                  self.in_h1=False;self.h1=[];self.feed(source)
+              def handle_starttag(self,tag,attrs):
+                  if tag=="h1":self.in_h1=True
+              def handle_endtag(self,tag):
+                  if tag=="h1":self.in_h1=False
+              def handle_data(self,data):
+                  if self.in_h1:self.h1.append(data)
+          archive=(site/"work/index.html").read_text(encoding="utf-8")
+          assert "The Business of Figuring Things Out" in archive
+          assert len(re.findall(r'<article\b[^>]*\bclass="case"',archive))==18
+          search=json.loads((site/"assets/site-search-index.json").read_text(encoding="utf-8"))
+          for i in range(1,19):
+              n=f"{i:02}"
+              p=site/"work"/f"{n}.html"
+              page=p.read_text(encoding="utf-8")
+              title=" ".join("".join(Headings(page).h1).split())
+              assert title and title in archive,(n,title)
+              assert f'href="../work/{n}.html"' in archive,n
+              assert f"https://candramind.com/work/{n}.html" in page,n
+              assert any(a["url"]==f"/work/{n}.html" and a["title"]==title for a in search),n
+          assert "candramind-hero-collage-v2.webp" in (site/"index.html").read_text(encoding="utf-8")
+          assert "CandraFebrianaCollaborationProfile2027.pdf" in (site/"cv.html").read_text(encoding="utf-8")
+          residual=[]
+          for p in site.rglob("*.html"):
+              if re.search(r'\bAbler\b',p.read_text(encoding="utf-8"),re.I):residual.append(str(p.relative_to(site)))
+          print("Residual partner-name matches in published HTML:",residual)
+          assert not any(p.startswith("work/") or p in ("index.html","career/10.html") for p in residual),residual
+          if shutil.which("pdftotext"):
+              for p in site.rglob("*.pdf"):
+                  r=subprocess.run(["pdftotext",str(p),"-"],capture_output=True,text=True,errors="replace")
+                  if r.returncode==0 and re.search(r'\bAbler\b',r.stdout,re.I):
+                      print("Existing PDF requires separate confidentiality review:",p.relative_to(site))
+          print("Verified 18 articles, archive, search titles, canonical URLs, homepage collage and collaboration download.")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
