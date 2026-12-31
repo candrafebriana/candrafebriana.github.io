@@ -1151,7 +1151,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo '9662f68ce439931cb59b454bc940e2f79a3fcecfdc0cedbb97ae8255978f819c  site-overlays/collaboration-staging-payload.zip' | sha256sum -c -
+          echo '87a43fe4c9e467ec4d7d1e3fb70823c3048caab6438f34be778d9c89f4b02e52  site-overlays/collaboration-staging-payload.zip' | sha256sum -c -
           unzip -q site-overlays/collaboration-staging-payload.zip
           python3 site-overlays/collaboration-release/apply-collaboration.py site
           node --check site/assets/collaboration/collaboration.js
