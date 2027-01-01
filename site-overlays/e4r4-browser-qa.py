@@ -18,10 +18,16 @@ with sync_playwright() as pw:
     errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
     def go(path):
         res=p.goto(origin+'/'+path,wait_until='load',timeout=25000);assert res and res.ok,path
+    def settled_layout(w):
+        # Wait for the current document and its real rendered resources, not just the URL change.
+        p.wait_for_load_state('load',timeout=25000)
+        p.set_viewport_size({'width':w,'height':900})
+        bad=p.evaluate("""async()=>{let a=[...document.images].filter(x=>x.getBoundingClientRect().width&&x.getAttribute('src'));await Promise.all(a.map(x=>{x.loading='eager';return x.decode().catch(()=>{})}));await document.fonts.ready;return a.filter(x=>!x.naturalWidth).map(x=>x.src)}""");assert not bad,bad
+        result=p.evaluate("""async()=>{const frames=[];for(let i=0;i<3;i++){await new Promise(r=>requestAnimationFrame(r));frames.push({width:innerWidth,scroll:document.documentElement.scrollWidth})}const offenders=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).slice(0,20).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className?.baseVal??e.className),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),scroll:e.scrollWidth,client:e.clientWidth}));return {frames,offenders}}""")
+        assert all(f['scroll']<=f['width']+1 for f in result['frames']),(p.url,w,result)
+        print('LAYOUT PASS',p.url,w,result['frames'],flush=True)
     def layout():
-        for w in [320,375,768,1440]:
-            p.set_viewport_size({'width':w,'height':900});assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),(p.url,w)
-            bad=p.evaluate("""async()=>{let a=[...document.images].filter(x=>x.getBoundingClientRect().width&&x.getAttribute('src'));await Promise.all(a.map(x=>{x.loading='eager';return x.decode().catch(()=>{})}));return a.filter(x=>!x.naturalWidth).map(x=>x.src)}""");assert not bad,bad
+        for w in [320,375,768,1440]:settled_layout(w)
     for pre in ['','id/']:
         other='id' if not pre else 'en'; otherpre='id/' if not pre else ''
         go(pre+'career/00.html');expect(p.locator('.cm-r4-card')).to_have_count(2);layout()
@@ -30,7 +36,11 @@ with sync_playwright() as pw:
             expect(p.locator('.cm-research h1')).to_be_visible()
             if slug=='unpad-2009':
                 expect(p.locator('.cm-research svg')).to_be_visible();p.locator('.cm-research details summary').click();expect(p.locator('.cm-research details table')).to_be_visible();assert p.locator('.cm-research details tbody tr').count()>=16
-            else: assert p.locator('.cm-research').inner_text().find('0.358')>=0 or '0,358' in p.locator('.cm-research').inner_text() or p.locator('.cm-research').inner_text().find('79')>=0
+            else:
+                assert p.locator('.cm-research').inner_text().find('0.358')>=0 or '0,358' in p.locator('.cm-research').inner_text() or p.locator('.cm-research').inner_text().find('79')>=0
+                # Verify a fresh narrow navigation as well as resize from desktop.
+                p.set_viewport_size({'width':320,'height':900});go(pre+'research/'+slug+'.html');settled_layout(320)
+                p.set_viewport_size({'width':1440,'height':900})
             p.locator(f'.cm-language a[data-locale="{other}"]').click();expect(p).to_have_url(origin+'/'+otherpre+'research/'+slug+'.html');p.locator('.cm-research-main .breadcrumb a').last.click();expect(p).to_have_url(origin+'/'+otherpre+'career/00.html#academic-research')
             go(pre+'career/00.html');p.locator('.cm-site-search button').click();p.locator('#cm-search-query').fill('CSAMT' if slug=='unpad-2009' else 'Kompas');a=p.locator(f'#cm-search-results a[href="/{pre}research/{slug}.html"]');expect(a).to_be_visible();a.click();expect(p).to_have_url(origin+'/'+pre+'research/'+slug+'.html')
             f=p.locator('.cm-request');expect(f).to_be_visible();assert not f.evaluate('(f)=>f.checkValidity()')
