@@ -3,7 +3,7 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, a4-critical-qa]
     paths:
       - '*.zip'
       - 'site-overlays/**'
@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'a4-critical-qa' }}
   cancel-in-progress: false
 
 jobs:
@@ -1197,11 +1197,23 @@ jobs:
           ET.parse(root/'sitemap.xml')
           print('F3 verified: 20 cases, 8 flagships, 53 search records, 161 files; all baseline and overlay hashes passed')
           PY
+      - name: Apply approved A4 selective overlay and verify final manifest
+        run: python3 site-overlays/a4-apply.py site site-overlays/a4-selective-overlay.zip site-overlays/a4-release-manifest.json
+      - name: Install Chromium for A4 critical browser QA
+        run: |
+          python3 -m venv "$RUNNER_TEMP/a4-venv"
+          "$RUNNER_TEMP/a4-venv/bin/python" -m pip install playwright
+          "$RUNNER_TEMP/a4-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Run A4 real-origin browser regression
+        timeout-minutes: 12
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a4-browser-qa.py site site-overlays/a4-release-manifest.json'
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: site
           name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
