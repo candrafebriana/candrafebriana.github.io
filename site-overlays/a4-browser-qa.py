@@ -31,7 +31,7 @@ with sync_playwright() as pw:
             results.append({'test':name,'pass':False,'detail':str(e)[:1000]});print('FAIL',name,str(e)[:500],flush=True)
     def home(pre):
         go(pre+'index.html');expect(p.locator('.metrics strong').nth(2)).to_have_text('21');expect(p.locator('.metrics a')).to_have_attribute('href','/'+pre+'work/21.html');expect(p.locator('#featured article.case')).to_have_count(6)
-        expect(p.locator('html')).to_have_attribute('lang','id' if pre else 'en')
+        expect(p.locator('html')).to_have_attribute('lang','id' if pre else 'en-GB')
         p.locator('.cm-site-search button').click();p.locator('#cm-search-query').fill('Di Balik 150+ Event' if pre else '150+ Events')
         a=p.locator('#cm-search-results a[href="/'+pre+'work/21.html"]');expect(a).to_be_visible();a.click();expect(p).to_have_url(origin+'/'+pre+'work/21.html')
     def stories(pre):
