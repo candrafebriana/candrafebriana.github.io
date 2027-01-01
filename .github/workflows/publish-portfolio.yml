@@ -3,7 +3,7 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main, a55-v4-critical-qa]
+    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa]
     paths:
       - '*.zip'
       - 'site-overlays/**'
@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'a55-v4-critical-qa' }}
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -1203,6 +1203,11 @@ jobs:
         run: python3 site-overlays/a5-apply.py site site-overlays/a5-selective-overlay.zip site-overlays/a5-change-manifest.json site-overlays/a4-release-manifest.json
       - name: Apply approved A5.5 V4 selective overlay and verify manifest
         run: python3 site-overlays/a55-apply.py site site-overlays/a55-selective-overlay.zip site-overlays/a55-change-manifest.json site-overlays/a5-change-manifest.json
+      - name: Apply approved E4 R4 overlay and verify 260 checksums
+        run: |
+          python3 site-overlays/apply-e4-r4.py site site-e4r4
+          mv site site-a55-baseline
+          mv site-e4r4 site
       - name: Install Chromium for A5.5 critical browser QA
         run: |
           python3 -m venv "$RUNNER_TEMP/a4-venv"
@@ -1210,7 +1215,10 @@ jobs:
           "$RUNNER_TEMP/a4-venv/bin/python" -m playwright install --with-deps chromium
       - name: Run A5.5 real-origin browser regression
         timeout-minutes: 12
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site site-overlays/a55-change-manifest.json'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site site-overlays/E4-R4-change-manifest.json'
+      - name: Run E4 R4 real-origin browser regression
+        timeout-minutes: 10
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site site-overlays/E4-R4-change-manifest.json'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -1239,7 +1247,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify live release checksums and sitemap
-        run: python3 site-overlays/a55-live-hashes.py site-overlays/a55-change-manifest.json
+        run: python3 site-overlays/e4r4-live-hashes.py site-overlays/E4-R4-change-manifest.json
       - name: Install Chromium
         run: |
           python3 -m venv "$RUNNER_TEMP/a5-live-venv"
@@ -1248,4 +1256,5 @@ jobs:
       - name: Verify live browser functionality
         run: |
           mkdir -p "$RUNNER_TEMP/live-empty"
-          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/a55-change-manifest.json https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/E4-R4-change-manifest.json https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/E4-R4-change-manifest.json https://candramind.com
