@@ -3,10 +3,11 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa]
+    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa, content-publishing-qa-v1]
     paths:
       - '*.zip'
       - 'site-overlays/**'
+      - 'content/posts/**'
       - '.github/workflows/publish-portfolio.yml'
 
 permissions:
@@ -1215,14 +1216,27 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/a4-venv"
           "$RUNNER_TEMP/a4-venv/bin/python" -m pip install playwright
           "$RUNNER_TEMP/a4-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Build approved content-only publications
+        run: |
+          set -euo pipefail
+          echo 'e37692434fa41c04b9e80154f4a3160b67acfd799919e0061e5d9768232e7049  site-overlays/content-publisher-v1.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-publisher"
+          unzip -q site-overlays/content-publisher-v1.zip -d "$RUNNER_TEMP/cm-publisher"
+          "$RUNNER_TEMP/a4-venv/bin/python" -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0
+          "$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content.py" site content/posts site-overlays/event-organiser-manifest.json "$RUNNER_TEMP/content-release-manifest.json"
       - name: Run A5.5 real-origin browser regression
         timeout-minutes: 12
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site site-overlays/event-organiser-manifest.json'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site "$RUNNER_TEMP/content-release-manifest.json"'
       - name: Run E4 R4 real-origin browser regression
         timeout-minutes: 10
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site site-overlays/event-organiser-manifest.json'
-      - name: Verify new Event Organiser article
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/event-organiser-browser-qa.py site'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site "$RUNNER_TEMP/content-release-manifest.json"'
+      - name: Verify content publications
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content-qa.py" site "$RUNNER_TEMP/content-release-manifest.json"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/content-release-manifest.json
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -1250,8 +1264,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Verify live release checksums and sitemap
-        run: python3 site-overlays/e4r4-live-hashes.py site-overlays/event-organiser-manifest.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: content-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cm-content-manifest
+      - name: Extract verified content publisher
+        run: |
+          set -euo pipefail
+          echo 'e37692434fa41c04b9e80154f4a3160b67acfd799919e0061e5d9768232e7049  site-overlays/content-publisher-v1.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-publisher"
+          unzip -q site-overlays/content-publisher-v1.zip -d "$RUNNER_TEMP/cm-publisher"
       - name: Install Chromium
         run: |
           python3 -m venv "$RUNNER_TEMP/a5-live-venv"
@@ -1260,8 +1282,8 @@ jobs:
       - name: Verify live browser functionality
         run: |
           mkdir -p "$RUNNER_TEMP/live-empty"
-          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/event-organiser-manifest.json https://candramind.com
-          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/event-organiser-manifest.json https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
 
-      - name: Verify new Event Organiser article live
-        run: '"$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/event-organiser-browser-qa.py "$RUNNER_TEMP/live-empty" https://candramind.com'
+      - name: Verify live content publications and full release checksums
+        run: '"$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com'
