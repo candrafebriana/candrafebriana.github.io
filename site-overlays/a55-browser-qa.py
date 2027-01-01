@@ -26,6 +26,7 @@ with sync_playwright() as pw:
         errors.clear();r=p.goto(origin+'/'+path,wait_until='domcontentloaded',timeout=25000);assert r and r.ok,(path,r.status if r else None)
     def check(name,fn):
         try:
+            p.set_viewport_size({'width':390,'height':844})
             errors.clear();fn();assert not errors,errors;results.append({'test':name,'pass':True});print('PASS',name,flush=True)
         except Exception as e:
             results.append({'test':name,'pass':False,'detail':str(e)[:1000]});print('FAIL',name,str(e)[:500],flush=True)
@@ -99,13 +100,14 @@ with sync_playwright() as pw:
             go(pre+path);expect(p.locator('.a55v3-mandate')).to_have_count(len(ids))
             for anchor in ids:
                 # Test direct entry from LinkedIn, not just presence of an ID.
+                p.goto('about:blank')
                 go(pre+path+'#'+anchor);role=p.locator('#'+anchor)
                 expect(role).to_have_count(1);expect(role.locator('h3')).to_be_visible()
                 assert role.locator('ul li').count()>=2
                 expect(role.locator('.a55v4-role-contact a')).to_have_attribute('href','/'+pre+'contact.html')
                 assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                 p.locator('.cm-language a[data-locale="'+other+'"]').click();expect(p).to_have_url(origin+'/'+otherpre+path+'#'+anchor);expect(p.locator('#'+anchor)).to_have_count(1)
-                p.set_viewport_size({'width':390,'height':844});go(pre+path+'#'+anchor);expect(p.locator('#'+anchor+' h3')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+                p.set_viewport_size({'width':390,'height':844});p.goto('about:blank');go(pre+path+'#'+anchor);expect(p.locator('#'+anchor+' h3')).to_be_visible();assert p.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                 p.set_viewport_size({'width':1440,'height':900})
         p.set_viewport_size({'width':390,'height':844})
     def pdfs():
