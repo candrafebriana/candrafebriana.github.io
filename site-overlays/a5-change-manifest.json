@@ -1,0 +1,791 @@
+{
+  "release": "A5.1–A5.3 V2 visual staging",
+  "status": "not deployed; A5.4 requires visual approval",
+  "production_baseline": "5ee362bdd8afc1176516d22ba087a472b7029de0",
+  "baseline_file_count": 226,
+  "final_file_count": 248,
+  "changed_or_added": 132,
+  "modified_existing": 110,
+  "added": 22,
+  "deleted": [],
+  "changes": {
+    "2026-a-year-of-becoming.html": {
+      "before": "9c29af6be9bb4d9ac4f606a8b0f39fd6824df87faf0b88142839c7a7539166d3",
+      "after": "b1adf5954ee72836d9b3cbb88ab015921c4b5542f58d403c2a4a3bb94975ff33"
+    },
+    "404.html": {
+      "before": "ace766cac14ddb86ed979e2f50985a9b09bef2459270f76f1021af7d8e1a3189",
+      "after": "9769648c97870b6a8190e47b43f1baaca8acfffd8afbac4d24f45123fef540d4"
+    },
+    "assets/a5-refinement.css": {
+      "before": null,
+      "after": "67c7f5cfbd87f4164fd69572ace45d6d39fc5c630a18c76ea8f9deee2d804c04"
+    },
+    "assets/a5/A010-clear.png": {
+      "before": null,
+      "after": "8c8377c1a12d0e32cf4416c131f74b9ffb3de3df53b1fcd68d0b55ca5832d392"
+    },
+    "assets/a5/B001-clear.png": {
+      "before": null,
+      "after": "e8b3a389c72660900a0d5aa53ea6181dd333d723e16d45b5e49fa15cda8ebeb1"
+    },
+    "assets/a5/B002-clear.png": {
+      "before": null,
+      "after": "458f46043063dabe53872447250f1db87c530f78e03d3d75eeb5f126dffc7d9c"
+    },
+    "assets/a5/B003-clear.png": {
+      "before": null,
+      "after": "334c838df23ff58bc292e5c107df30ec1ceae689946ab5d5f7d5fc14fafa2f1a"
+    },
+    "assets/a5/B004-clear.png": {
+      "before": null,
+      "after": "8e9a803768b8630a0d24017c5a6f328283c9e606e1aac4de803f8ad7255aadd2"
+    },
+    "assets/a5/B005-clear.png": {
+      "before": null,
+      "after": "25e7fae6c9f9c27ebeed67d3264994534bc555479dea1e3cb98b0506e22e9351"
+    },
+    "assets/a5/B006-clear.png": {
+      "before": null,
+      "after": "082c29933fbc7026ba3e1052872b1eb23af6459c176bfa128c8f4615ff853d98"
+    },
+    "assets/a5/B007-clear.png": {
+      "before": null,
+      "after": "201fabb70d21c59cd9367cd6435435b78e41ecfcc5a83746a4a6c42cc9df87e3"
+    },
+    "assets/a5/B008-clear.png": {
+      "before": null,
+      "after": "430c6d809a7f1dc549cdb2215c9ff80b848beb020748731f324fac2f28c81b25"
+    },
+    "assets/a5/B009-clear.png": {
+      "before": null,
+      "after": "9924a1ead9a5ae64fbaa5b12f13a17bd5415924bbbfb563dd23de76e19829ed6"
+    },
+    "assets/a5/career-academic-logos-clear.png": {
+      "before": null,
+      "after": "ce31ec14d9416c5e692b5739590f013656c8e24bc636b4d9453dd7eb989a274f"
+    },
+    "assets/a5/collab-abstract.svg": {
+      "before": null,
+      "after": "b59602ad3f3b736b02f38cf4de45848c21c175154f32a542aafcc5a64745ec23"
+    },
+    "assets/a5/collab-en-cover.webp": {
+      "before": null,
+      "after": "4ddc23504735d0795e727d8cc35f35ee5cee13bae5edb0a342217e0faa2a2aec"
+    },
+    "assets/a5/collab-id-cover.webp": {
+      "before": null,
+      "after": "6ebace57f08c14beb172b62e76341ffd0c6b946e46d59b4f6e1b2e97755c4e25"
+    },
+    "assets/a5/cv-abstract.svg": {
+      "before": null,
+      "after": "623848789ceaab579f0730b4308ecd99de8fec59472702f078c36cec25ffeaf4"
+    },
+    "assets/a5/cv-en-cover.webp": {
+      "before": null,
+      "after": "96139e557260cf83d0db332ef223297dd57f27c468b0d2246bd84fc761bf342b"
+    },
+    "assets/a5/cv-id-cover.webp": {
+      "before": null,
+      "after": "c605c15ad74f60c264399a66658be2a859cbfcdee3272eaef16e3193c3feaa84"
+    },
+    "assets/a5/portfolio-abstract.svg": {
+      "before": null,
+      "after": "793258b800bad80023985cecc2a61fe9aadaff2f3948fbea0e7386e77d51f761"
+    },
+    "assets/a5/portfolio-en-cover.webp": {
+      "before": null,
+      "after": "4201c24c51b4cc229103286d5b1fa6ebe71f29cc7ca38c1b836aa158faee2bfa"
+    },
+    "assets/a5/portfolio-id-cover.webp": {
+      "before": null,
+      "after": "273f4e43475e926ec5120f904dd06028cd89ba1ae846be144b5aa629ccaccf84"
+    },
+    "assets/a5/work-10-sgpp-clear.png": {
+      "before": null,
+      "after": "6e37d34fdc046590aa6cd2ca6c27206d0be87c51c8357f868a2e71f47554a43f"
+    },
+    "assets/site-search-index-id.json": {
+      "before": "84345338a66fb7f1367b005cb7ea8c14ef7a134b2acd1446320850cfa2195424",
+      "after": "2778829e12071eb7d11ee01b5fba49c711a7e7cd7ea1c8654610b2f812dff838"
+    },
+    "assets/site-search-index.json": {
+      "before": "0f3d530c366ee805197547ce37fbad7f243d710a689856552b3e7fc0a8eb00bd",
+      "after": "84888026cfb43083a76747498c8e72f375f0cee2bda7c5748d94757cb015a3ad"
+    },
+    "avengers-doomsday-vs-physics.html": {
+      "before": "99cfda180b69f85809354187c68de46e4d9ceb1d69c8552d337b50a4a89f583f",
+      "after": "e326f7d39f5dc12a99b7cabc09febf13cdb9e96d4808bb4be4dd7dc48e522acf"
+    },
+    "blog.html": {
+      "before": "19d9ead07040f8f44378231488ffba771bb5cb467769e9fc9f665ed42f7cc74c",
+      "after": "e108f07c9eaab0ca1e2dda4511bcb42f653deafebdee0f960258c68ff889769e"
+    },
+    "career/00.html": {
+      "before": "3a3c69ebd8f705c5631d68d76a10f658cca54949783be28412e847466b1ed9bf",
+      "after": "5545158b8879786e11783af08a890f7f1ed5425ce96ff6bec06e042e8fc4f778"
+    },
+    "career/01.html": {
+      "before": "17655b0011339aab674c98d548c9b7e4e17ddcaddcb925271b6db2e82985c61d",
+      "after": "18903f35b17e7a271c3d808f49bdc4fa9680bc00c2ab010264a2385da782b4d2"
+    },
+    "career/02.html": {
+      "before": "3c9198af3a15715030c2c08280500f81006bfc70c972e943d48b47be01e345d4",
+      "after": "ae79cb73d59bb11c9851d65181390b8323cbb4958603980379baa259fcc47b83"
+    },
+    "career/03.html": {
+      "before": "c4a3d96d1da552bfcfd4b652c8555b4c106782461d1fcd56da08731cb3662792",
+      "after": "82500237e19e9643a89c8c027b7066d325d34a66149aca334a42f2b87cee3fac"
+    },
+    "career/04.html": {
+      "before": "bc2fae38b7dbea2face063d4ad8d0392016df08cc89b06e01236cc21d0beed25",
+      "after": "e84f6b527265e73ebd0718d4d98b62bad83dbd69fe43e6fc3c5afc3f4afd90b6"
+    },
+    "career/05.html": {
+      "before": "5e4a9cc33168e27b653045968ab55f85a8b0477f32bcf3f7b76a4e7b90837571",
+      "after": "a2a762a42a271d8dfb0126abd8d32befac774d3f56358d52b03ff51b7cecb643"
+    },
+    "career/06.html": {
+      "before": "fe0a402528b31dc28829d615d5f6964de3c5f3f79362de1fe2b93406c1a67264",
+      "after": "d10f504010b0f0da84354a08f050abb352979f7b7ae3cd3cd11ac393bd3f0f76"
+    },
+    "career/07.html": {
+      "before": "cb9f374fe4dd91ee61a7f45a39d3dc02c6f8d5a613036da468e9c88988dd2050",
+      "after": "19ce041f6b9429ea36303dfca93aeb8dc79560d8de9c20aff016fff16144eda7"
+    },
+    "career/08.html": {
+      "before": "68111f4c005254e55b754d40e6fbd807cafcb66940a102254cde19cdfb55549a",
+      "after": "2ccb1c67841eab00cdd9650714edd01f949183eaa8788123317a4f1ce02b2fe9"
+    },
+    "career/09.html": {
+      "before": "e69550241c548b17e4e2b305dd75f0aa367d084ed16a5b4df93164d976b4dbb9",
+      "after": "04dd614ef643241e9dafc2d07aeb6763077cc855a7160eaf5e373bb7852a1190"
+    },
+    "career/10.html": {
+      "before": "bf817bc6a08b7a1d55efc7bec61bc16c1137ca97d83f095bdf807e056d1f282c",
+      "after": "29e4a22e398b678ec0d20e7c020d603a32ec0309cdf8964601ac75938f71aeff"
+    },
+    "career/11.html": {
+      "before": "5a0c0e47daabc0d0c623cb96467f5a2208422262c8be709e31007875d096d1d1",
+      "after": "964ab609f35ed319e1bb4461b40054e004d5b5b6f68e0a1a78d868f3843d6058"
+    },
+    "career/index.html": {
+      "before": "842af7d18ea31906375c3b220e0ab7bd0398dbe54d37b3e17a6f62e6dc3004a1",
+      "after": "c3c3cddd75b46994c91d3ec8e278ca1ec7ee8db14e382d4d67bb0969c15c85d1"
+    },
+    "collaborate.html": {
+      "before": "5fd48045397734ab94a8b5f155c54817a7a1a6ce5d067c3d50acbe9d3e0858ef",
+      "after": "6d864f17c215e2c410483617b26d837d6b0e9911c3a9b9dd0ee8206186c750d2"
+    },
+    "confessions-of-a-social-butterfly.html": {
+      "before": "53e9a67ff7626de2993e78c9580ebc2ae78c79ee183089d10608e59dac19a5c5",
+      "after": "609484303fe6708a5125cb10192da8167dfeed5095470b817e47b7dbca9098a5"
+    },
+    "contact.html": {
+      "before": "2aad9fddf459bcbb0b41dcecd5df9e830468526559151760823a17ccf92ccc89",
+      "after": "bd1de69b700b839b0596a71316f34dfdf3af35eafb6216169b436e7df68798e8"
+    },
+    "cv.html": {
+      "before": "e9636a4a7c3d5cb340112f7d2ea4c2c4eec583282a056776120d394c17e17f04",
+      "after": "975715b5461ad68422c78d4c77e5d0e22d0e2ba86ded7786b10a1a72412dedb5"
+    },
+    "everyone-loves-rice-nobody-wants-to-farm-it.html": {
+      "before": "9e043d9dbfa5906cb31e28b652ca99b13af25bd6dc93abb33b904dc449cd9017",
+      "after": "7fb33913013cd8be7476fce82680e0ae625eff2e7f35a7508282cc73e699cf4c"
+    },
+    "financial-inclusion-collective-business-personal-debt.html": {
+      "before": "edffcf2fed75997cb08fd68b1a0fcfca255fcbf55c1108d2706c6f55f36e1ce2",
+      "after": "ff6cae937a84c1e56bd559853a8cae70ce140653749e2edcc30746c6c5d8e88c"
+    },
+    "forgotten-middle-rice-economy.html": {
+      "before": "c1e63bbd2fefa07304932f3b1252045be82d52df5fdb1c992aaa983cf5f19a4a",
+      "after": "7e5657884dd9911613e1b67842463ad6aa70c20a93e99d59a2568b56cc32e035"
+    },
+    "id/2026-a-year-of-becoming.html": {
+      "before": "19b6a3d909d3a4ab023c21137ff0dd8c85da331330e81192dbda87c9cb07ec7e",
+      "after": "a52370cd9e8f2b1f9f0a2946c0aff8e00607c270e040bb12b48dd4f12382d8be"
+    },
+    "id/404.html": {
+      "before": "25bd4e3ab07d9103f4294696be79760d70c92f111008503486b4442bb6ac8e02",
+      "after": "0476be19ec7eda265dd9d85c5c69025f136aca077723a3bfa6f669a3c81ec922"
+    },
+    "id/avengers-doomsday-vs-physics.html": {
+      "before": "5154433154292fbccbaff8fe28938d6965560358c520bab84c659fbf671add6d",
+      "after": "c841cd46dbbc826bae7dfcb6409a30e213244ba715bd8d1ff23de4f34124f3fa"
+    },
+    "id/blog.html": {
+      "before": "578adc9298ae5f619b0f0e352f497db24cafa59d98a09c6832eae9e69b8280ba",
+      "after": "7e5f4fee31577c1f4c0fb64337ffb14d9b95092b8c619462b0347d2f2313a98c"
+    },
+    "id/career/00.html": {
+      "before": "957bc0b035287d3010cdce6e09c670431ad4fd6f18d513f241d57e103684844c",
+      "after": "6364178f008488cf2f88945f4eca9fac8ca32e3c12c6a5b3a0fca68ba3c51407"
+    },
+    "id/career/01.html": {
+      "before": "bd3181565a6a82dc517e2b87a67d1a4157027f039e4eb066006387489c6cad61",
+      "after": "5294d064e937ace9f8a8f31cfc17328d797449100366a231ce50a18f1ac15fb1"
+    },
+    "id/career/02.html": {
+      "before": "7b1902bcc6b1803f55f1c2a3c6d9f86017c6d83a6947dd306b418a31f6755344",
+      "after": "1a0dc522cd8068d14529f64c548dd68c33994a8f2abae026cf1138f5dad67352"
+    },
+    "id/career/03.html": {
+      "before": "1627854ff0886103045e8866757dcdad1ee0cb1a46377a6f2ee5d953544c457b",
+      "after": "fa7c5158934f1787954cc63d61c897fc13b980d2cd731b989e0fa21f647ae853"
+    },
+    "id/career/04.html": {
+      "before": "edc570f1a1abb5d15e8cd56ae8ac43cd1d7c3e0ffbcb3efa50596ff5a862209f",
+      "after": "84dc2e77191e1e0f1c36ab05e66689ee9401063fec70316d64e4d4e6227e760d"
+    },
+    "id/career/05.html": {
+      "before": "64e541ac136e39a02b8a98f02f0436ec8bcaba0af95343ef15d7e9e256732f8d",
+      "after": "8d908080a7f47fc9ade7177a21133d95ddcb3efa56b5000a5d4c92d4ed265bf1"
+    },
+    "id/career/06.html": {
+      "before": "fbb6e56c0ce9800b46f1b2069831228571d011b3bac9a31a15844de4fd7cfafd",
+      "after": "5696d1269a081ff933454d252b08dc8dcbab3928c773b205d07b9c124d034ee8"
+    },
+    "id/career/07.html": {
+      "before": "3b777141039f23c22ce2ddd385c61c2ef9e868a8f625c9fbc2c5d6550d07196e",
+      "after": "d6c42b7a7260723e49d866650425f58c858f8949c34a74425a407a0236723b61"
+    },
+    "id/career/08.html": {
+      "before": "81519fd7fb56f1a6455ea5acc3136565547b954efce067c5c670e89c88fcd17d",
+      "after": "ea090b1ad87007db12085095bdb382e400249ba7c5947d438709d8867aec2bda"
+    },
+    "id/career/09.html": {
+      "before": "e158cac28578c9153a4dc44935b2907bbff11a1572566c2e68d12561f4f67109",
+      "after": "082fcea00fcd116088849fdda17570053d1e5f2a099ce1a95135d57e872fc9c3"
+    },
+    "id/career/10.html": {
+      "before": "eff4a7c7c481c71c7fe8b42769724aca9b6331390e1346f39b30bf90088b8161",
+      "after": "84b0e64e885a2ede6fb610bec981e9445658712c5cec6be4501587a0e8b37d81"
+    },
+    "id/career/11.html": {
+      "before": "d7875cfc5dc0b2b85aeffd97977a075598b11cfeef0cacb0e4ba773b2c5d6165",
+      "after": "006e1bb6d46e20ce68c6626586d8139e0051b586ac95fdd016513bb23bfb3133"
+    },
+    "id/career/index.html": {
+      "before": "b4a98930ab1707a6b16d1afb530d4fbfb8a7e9954db65546ad67af84c70449a5",
+      "after": "08a4fa5251c16842dd83bd9dabc620d4a2372aefd7b22fd6e194f81f002e50ad"
+    },
+    "id/collaborate.html": {
+      "before": "e53ace527654cbd1ec81909ebcfc4890c7a67a42b927756691c418d942ec60cf",
+      "after": "bad392347f65bb75fe1094b328c202e74c01fd734f3b2b09eb4fe35c92a916bd"
+    },
+    "id/confessions-of-a-social-butterfly.html": {
+      "before": "72b3bfc3038a7d612ef380f732f61852cc06e5c6f055514a0b49e463bf365b79",
+      "after": "a17ded4ba6c4c6772a0d110262100073f4c9d90e0ad557ac92a00d54124cce25"
+    },
+    "id/contact.html": {
+      "before": "994d5447ca88fa26ea44d898cc33481d8eee754de60b3c95dd3482a74da20ed5",
+      "after": "f6d06b09c2673d3d04b275959719377e2e76be7dca0767a1f51f20eb01e59855"
+    },
+    "id/cv.html": {
+      "before": "10a634c6c78ee1bdd2e9024012648c9605a16718e8290bbcacab429d0a298083",
+      "after": "b44592fb7c61385da4588a523a0bfa96643189b78dd55ac6c18e58e8a2f80f45"
+    },
+    "id/everyone-loves-rice-nobody-wants-to-farm-it.html": {
+      "before": "76a7892bdbf6cf0e05d4f8d6d66793816d570349d3c99763ea1794ee5a2c675b",
+      "after": "d099048d22f811539c14055865a2e8c30fbfa4914bd78fd45b6396a9f3425035"
+    },
+    "id/financial-inclusion-collective-business-personal-debt.html": {
+      "before": "2681b25a1113be7eb7eb1c248da46329293cf433c74c62a9cb70c70c52423f28",
+      "after": "6f34792079737bd0027651eef0027166b707b1e18b07d07e8b7affaac3e5200f"
+    },
+    "id/forgotten-middle-rice-economy.html": {
+      "before": "f5e36edd119f4c0e7a5aac034d6420e438d295d6f03d06763cedae4f13b81e71",
+      "after": "65fae872b41c083c58ba17c8a362a1787f00659cd2b2ce0a97f6416011f8a5d2"
+    },
+    "id/index.html": {
+      "before": "5aac20e491c4144108d14ad621c125edf1489e4fa8c61ed0441c4075cfd39b02",
+      "after": "f6f74e5fe980fbf1e46f610440080b567f26f73661398c0209ed0a10c6863c8f"
+    },
+    "id/profile.html": {
+      "before": "8e273a0697d2554a9855ac61f6268f9dd1dd15ece374c723bf4149fefc66dfcb",
+      "after": "b2888474a2b8c86f077c4ae92a617452680f9e1cfef19d593315d02523552af0"
+    },
+    "id/slow-living-in-solo.html": {
+      "before": "713f5a933caa679a17197d7ddb318646343dccf6ce57eae229ef2a4812ccae48",
+      "after": "b76ca2e81363825b969096eef052bb3c9b76029ea6d400bc5ff59c0ebcb6e359"
+    },
+    "id/the-high-iq-paradox.html": {
+      "before": "56b9f782920a26743c4188cd316414a3e369e1a3b3cfb5bea238826da4532d4e",
+      "after": "a373b6016eb35e6c0a5aa603fb2d4f099de41b1757c2e0eec50339a054b35d85"
+    },
+    "id/the-internet-belongs-to-cats.html": {
+      "before": "343355eccb534f7683258588ce8172ac50ef5f331c7249b313ef9e69c85bb6ed",
+      "after": "3ef63fc66a465d43d244f5373901f4cc52f8bf6378645efec0d1b8e0cfbbd145"
+    },
+    "id/understanding-indonesias-rice-value-chain.html": {
+      "before": "059b998be042ff2c2298113eaeb240f1e4899fe45ebb7521c01aa9bbef6bc2b3",
+      "after": "39d36c034a55a46050c9b2612e966f2826a11d545bec17da6dd4f6ea3a9fe320"
+    },
+    "id/who-owns-the-complaint.html": {
+      "before": "94d861beae500e88cae730577e6eaebc67d606707d307ceb0333f4f4475548f9",
+      "after": "fa464f7f85dbcf41738a753017b0b28ac339e65863bafeae6bff3cfc00580b59"
+    },
+    "id/who-pays-for-sustainability.html": {
+      "before": "ba9d950aa4e281ebf3308de32aff3137eeb63c8d2b244b99d86ccd1ac5602143",
+      "after": "43312c41ebc0da77d0c75dcc023bca539fbf4817a5ff091d7a0fc18046e040e3"
+    },
+    "id/work/01.html": {
+      "before": "7f680e49991774ba308b37a9981b4760be50f94f994e58c3b19ed956ac2996cf",
+      "after": "7805b22210eecc4ee52f4f143d290a5d44045457cd9664eb17ffa9252971dc89"
+    },
+    "id/work/02.html": {
+      "before": "37ef8ae9d261aa898974040714b0ee9ea5e08bc29f500fb7eb2eca7e0e565bbe",
+      "after": "55b76d67f607dead770f3e641f38569770101400eac24b491080098cd7726886"
+    },
+    "id/work/03.html": {
+      "before": "ca197f22f868335344f591803d3cb869112eaf8d2f515c05bf4fb388311d7d65",
+      "after": "d7c89445bfecdb3088aa969c889f099a1f590b655ecfc52b395ca0dee1dcfc86"
+    },
+    "id/work/04.html": {
+      "before": "f932931e7386f0ccee9584c0846361a946ba277578145986e5da668dc4108486",
+      "after": "4fcf886ed1f0d5f77f43eebec820b15f96a52f7ce18a257439a3cf57191c5cfb"
+    },
+    "id/work/05.html": {
+      "before": "6c1009066a2077b47e7b50835ad9dc1cd0e7f51e2b0b60d63652bc88ad130723",
+      "after": "4f574351c1da399beb17f165ebcd4aa76786cf4fa06d2e75c678cd5dcbb998ed"
+    },
+    "id/work/06.html": {
+      "before": "90727be34f42c0de814911ab5a27493213dd51d1cb12182817e5d6d796d184b0",
+      "after": "36a42a9092082f79c572d4b9fd908fdd45db1241b65ae5a680c7094a51557488"
+    },
+    "id/work/07.html": {
+      "before": "cf0e6447e71623c1dc526ee9eccd5c73fd25aa2d847ec4b4b318b171787d7719",
+      "after": "3f7c824afc6fa7a6779c9419df56d33ead18f0d61b06f7fa93c0b77cafa4bd29"
+    },
+    "id/work/08.html": {
+      "before": "40b95336ad8a751d6408278501fbc568703c825c8fa8fd745ef29d9a204ca0cb",
+      "after": "cb1df2e83a742c5a63e2b41b472b58992164ec7e6cf8560b4ed48d4b2a6eb88b"
+    },
+    "id/work/09.html": {
+      "before": "7bd17e9feb5894ecd5aea15510212fa55ca50502b5afb0d47859263b70e194e3",
+      "after": "63f94c35c2d213002083f4db1ec5788ad4297c01a623f042523a983fdb26dceb"
+    },
+    "id/work/10.html": {
+      "before": "4b4c9712902f38d07f306aa70c979be9756cd6f769eccb60129ce71348dcace0",
+      "after": "1bc9095a32442ee9e84126c3aa43b70aaaa31ed9ee836c9d4a5564aff4cc01ed"
+    },
+    "id/work/11.html": {
+      "before": "5ab4da3c54bb2350f5b9aa834ba08aadc3a3912aa72360e824a7d910ce12bc3d",
+      "after": "f0a915bf648a6b913518735ad30aac4f9c32ecd16aabbf2be96b6675a8843697"
+    },
+    "id/work/12.html": {
+      "before": "efed76e75b04cca84825a9adf071e66cd72f32b159c909e518f8b1b4d8453374",
+      "after": "d927618ca7265599c844322407266e75aa9abd5b3c89c92bd39d3372c0676506"
+    },
+    "id/work/13.html": {
+      "before": "7c5e5e691c4e497c4a4125ebdf7e9f3e575980d6cbfc6b73f1960e81dc749a23",
+      "after": "be7acea8004d44c2f8ce3882be60d6bc980d9aabb7bdf8c0770962fbea06a86f"
+    },
+    "id/work/14.html": {
+      "before": "d742771fb397176c8e51095c86320a65642457c0c22a62ca441b8e8298a38c10",
+      "after": "d08e29f3e30bdbe8090b7a61687f2a62a8765ceda286fea52eba3b56b3a4307f"
+    },
+    "id/work/15.html": {
+      "before": "c93a3d548177d967336d5a2b8b6c8a11041652887a965c470b3f29954f541688",
+      "after": "78b81555ba137e087a1fcfa1e952114969858825fe881272e0d9f34286738082"
+    },
+    "id/work/16.html": {
+      "before": "0180b3d6c4f496a189df04fdc78206a29407145703d0e698839b21ac52759e20",
+      "after": "5d61b844036b8df54c15fd2dd749bf4c0ffa3d8bf3add5133987f6219d3ea089"
+    },
+    "id/work/17.html": {
+      "before": "a8c938e7c450bbd20e38199fbd5a802b8b1697aba74ba981dec6f8d5b1f0b144",
+      "after": "ea40301b34d432331f9438519030fb121ae44748c450f0917048cff681ad52da"
+    },
+    "id/work/18.html": {
+      "before": "c903191908acbdce5f7fdbffce2eae53932538f0ceac2e9c02f7334ba75f0444",
+      "after": "ff759b130ba148927900a0dc0de08a23b5bf5e6eb89f0935827af4ef9094a565"
+    },
+    "id/work/19.html": {
+      "before": "49415ac1ff27a7751dd2b23f8f1f84cdc9aebeca9a4158d107cded6bdc5b9d06",
+      "after": "1fd5f93ba1f2f0de933fcf6122c0894e44747489fa44e200beb20b7eed752859"
+    },
+    "id/work/20.html": {
+      "before": "30b6b4801d4b965276af8f2e7eea7bce84f9d8269f8a90aba7d61bd9568ae97d",
+      "after": "982abc0c2e8c06daeca19e10d4694d3e9e6477cba95a1da49984279002b498c5"
+    },
+    "id/work/21.html": {
+      "before": "bc92958c4ef70697be142fae0a9976c96fae3f3296eab1e25243953ffd30f7a1",
+      "after": "9e960111148cacf156543729fa845c02c10265834727ec7ba1fb8c4578501646"
+    },
+    "id/work/index.html": {
+      "before": "420b3c4a64252f05148ddfd3dc7687f61805e21f7d73b9d2cba594001bb18a43",
+      "after": "4f4bffaf0adfc830a858797f4bcf255ae15142009334e5f0801310f25e595160"
+    },
+    "index.html": {
+      "before": "4d89a58a13f3b7929093218e0145637182a7dd9a7cb6dc2dec3b68c302c72183",
+      "after": "39dc0e4b635de28b4616de46d0bea15af2e60a8b303559baab1ee829bac34d39"
+    },
+    "profile.html": {
+      "before": "cc4410c3710c4bc8df19f73c10310b01cc256f1b39a8d87514d171efdc4e53f0",
+      "after": "72ee9dea5e40d1af8348583f28899b5690cc60abe040a6700e8b986ad3559153"
+    },
+    "slow-living-in-solo.html": {
+      "before": "18f6f9297ae77a780f3a73f17e9ae45358f07447049ba0d4ad06c20764e85051",
+      "after": "1446050e32aae75451e912b44caa49c2da824f58855affdf5d4c3b8441b40933"
+    },
+    "the-high-iq-paradox.html": {
+      "before": "e85bfe2776301810bc874122a85ec6d40d579046d838b8c979a3b4f482e33959",
+      "after": "1a3f45a901e80f9fa061b0d0788ff785ecf1bafd84f2d19196afe3eeb61fe62a"
+    },
+    "the-internet-belongs-to-cats.html": {
+      "before": "7570da98e8d21e70d2be621058454754f6066d64055ec664741c35a560bfe580",
+      "after": "bd22cf66eded6dbe1ed4cca2196aab300c79ba14de09e0399e286184de82ac9c"
+    },
+    "understanding-indonesias-rice-value-chain.html": {
+      "before": "07749151f11dbd11d81603971fef43ef4ac1cbb46110110e0e7101d1d027b69b",
+      "after": "8afc64ff129d3aab3471bb376ed414aeb8cd6f539ee51f1efbceaeb2bc3eb78d"
+    },
+    "who-owns-the-complaint.html": {
+      "before": "f7726248e7be19cd048dc2a553ee38f3bfb8dcafa0befd32d13fadab91d25efa",
+      "after": "e8cc97d48a0acb001d9f91d49a8ef9980b977c7674b1ed2dc8d1c153b6f4f308"
+    },
+    "who-pays-for-sustainability.html": {
+      "before": "b91f8e3e52c2c7f6ff710ab79c516dd43e947542412aec155a0d100d30b2afa0",
+      "after": "6ec1f670433dd230f6debb8857ee21b69d22f6b4a1bf56bac7e3e46986c799e8"
+    },
+    "work/01.html": {
+      "before": "fee2e55ce5227e70f656ce51da2bf4232c3c1c07025333927823b85d1c2d2f31",
+      "after": "f049f34ee1a385aadb06487f9460b8abcbf1b43ffffbdb7109fa9d5a1fa607e6"
+    },
+    "work/02.html": {
+      "before": "fd7342b06fbb24c34e8b9a52c6c11845d960b69bdd307c0b63a316ec553d492f",
+      "after": "d9e4230b610173023dd10a3906b683d8c5c78410f73c57b57900fb9675b559d1"
+    },
+    "work/03.html": {
+      "before": "8b8cb7b1021f27acfd768b975a0727e88239c47728b9bab53a6f7ca635fe290b",
+      "after": "8a690b62b8f5dfaa99be97d62a9bc14f90ced828cd53f21b5e1912f9b7198102"
+    },
+    "work/04.html": {
+      "before": "eb35423c8acb2298a9df17272fe4aef8a85a4664184427f7d68ec944897c24c3",
+      "after": "4967bb11232791796fd07f0354407dd887bacad5528f67fba8b1d67fb07c62c5"
+    },
+    "work/05.html": {
+      "before": "dd18f1521c9c723dcc956098ee9c1e2c5770264f2ae60e013f8d7e793deff79e",
+      "after": "a6671a4c0c0acad0413419be5a062cda139c66ca4ff2c09dcaa5751a5be193a4"
+    },
+    "work/06.html": {
+      "before": "932fdce66753b8cfe2130daedb17d5521f466e95b12f6b2f154dd74b080ecfc4",
+      "after": "95e4f6a45cb49403e6861877ecbe60ae11efa5083328fe2eeff4a0cfab1a087f"
+    },
+    "work/07.html": {
+      "before": "664a54e479b0c10d6714ee9304427d2ca33aba261ed9955a7aa11fb42a4ad42c",
+      "after": "6f6daa3aa0be567a813120f390520ac95b13f044342bfc508eaedd6d2f6f710c"
+    },
+    "work/08.html": {
+      "before": "a09fcfbefcd329be7cb1c8ce5dfa19cd1c9a669903cc2f4a10fc239ee6cacdb4",
+      "after": "949094d50dd500f8ae1cc26f19cc6c0b2a0b4227e594c7300ca61678df69c483"
+    },
+    "work/09.html": {
+      "before": "4c3fdd411efb24367679d73270c69b184d5346465f54146641b0d069e30892ae",
+      "after": "7a3e87ffe7bf16f0f0c4d2ece325282126c48c35fbc44d8ac106359f9707d8b8"
+    },
+    "work/10.html": {
+      "before": "c2fd1a321bffa39f9e965392ea373a2629808c6efba71b866e77bc39d6796496",
+      "after": "90d245a0f96640c4448c879b5b18d72946ac29eb893d9dfbdaee0223ef608ab0"
+    },
+    "work/11.html": {
+      "before": "b01a5b9e5e40dad8ee478ab7b2076ce4e7a1d3f52200b0584eaba6ae05d17df7",
+      "after": "0cb9f544c834788dc38312f7a358092e8c37a21d601f223edac67fd442bbe2b4"
+    },
+    "work/12.html": {
+      "before": "c4a11ab303a1f791e20a8cc62d0417d74a5235923c3dc7a0748493d3dbd5c38d",
+      "after": "7f85d3ab18b724db4f00dee78f3c0a4e17a4ce89e2868bd40e22e1c9719bbafd"
+    },
+    "work/13.html": {
+      "before": "6ccd0655836cc92242f79741af9713eafc5409fc6430287f1c68c714dc723577",
+      "after": "76fe60d1b8597aedddd2fa635959cdcc166c1e6ec8e4bd09292cf7cdf46efdfd"
+    },
+    "work/14.html": {
+      "before": "58cc2268645e395c7c285b337d5434a0c5e3f4f2d2c460580e414301c2fc1fc1",
+      "after": "bde5ceef8d6d345ce577b9135c38e9c59a3a8c8f54ba5809a93d7b6bd1d67edb"
+    },
+    "work/15.html": {
+      "before": "1986d0efbc9b7db6b07f56f4732b1eb8a3fbab0deefe7254d2b4dfbfbfc5e955",
+      "after": "b2f7ea571680a8590fa672542031171c3b64d8817133a9b28d36414ec23800bd"
+    },
+    "work/16.html": {
+      "before": "600081a01f8bacb9daf22fce72fe198b905be8a0e2e1df168ce04b0a305ca37d",
+      "after": "44f56a247af7bb2900aaf2ddf37c2f646a2bc66703f87a5b803cf9e5a168fda6"
+    },
+    "work/17.html": {
+      "before": "8f24e415696a7074c099c5f5fe73cbe94c1c51575d8d0a985b6712006fd65668",
+      "after": "ddf1e40788383786f76b8f1a061fff6a49f8d6dfb9336a58739d4a65da07c954"
+    },
+    "work/18.html": {
+      "before": "2015b65c3134c0f3c0fa45ca38f4a201d62642cc9d78e7074caaf6b7c2dbbe17",
+      "after": "c9b4d94c1e01b46447aa93ce5165ec0d84b6b0c76866aeee2a7061750339d60c"
+    },
+    "work/19.html": {
+      "before": "8ec9c66c888536ae721d2f5a793185cf2a435615fe9d1fd75ac6e0b794b0eebe",
+      "after": "10198a06e07777682de5f5a901e53f37d16fa377a642dd238ffe99ac80fb25c7"
+    },
+    "work/20.html": {
+      "before": "aa0aac89d65a5aad1dbb18a7dd377133eaa080e86124096e65ba2ccafdb24f84",
+      "after": "1ce5a083bf1c9755696ef9b04d9793c4f2f1e62f31d2dae940bef0417916d118"
+    },
+    "work/21.html": {
+      "before": "5c59aa1983199bc26879cd0bb20d8ca5d5bee8794c56aa086fb822c0f07dd0cc",
+      "after": "dd17dfb0cf4ae0a651c8e6942aeeaf34dcd8cdfe05aaef72153b013be807a62f"
+    },
+    "work/index.html": {
+      "before": "0bcff65df8b0cd998605cdbb6da7b28bd7e24140077b39542dc19cf4f39a07da",
+      "after": "2d7e6f5169ea523e62385ec4b3981c7bd519a2a53a0b06c3f8d7d051e3f532bd"
+    }
+  },
+  "after": {
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2026-a-year-of-becoming.html": "b1adf5954ee72836d9b3cbb88ab015921c4b5542f58d403c2a4a3bb94975ff33",
+    "404.html": "9769648c97870b6a8190e47b43f1baaca8acfffd8afbac4d24f45123fef540d4",
+    "README.md": "1a13b3f9150978d4b54815a4d6ff7aa6aa4e4af521126dc7b805c6d2fd457380",
+    "articles.js": "a3a8b3264e0fe5914d55309ae28ff1b7a3cdfe8f1f4fe58cc0c706d76f6484ca",
+    "assets/2026-becoming-hero.webp": "4679a3508fb3c068c0193ec13f912b2cb994645442c236e0dca0cd4c3e952fe5",
+    "assets/2026-becoming-infographic.webp": "4f6068926c09d5b979e41ae63ca254cfad3d3f5732c0a06c7bccbd08f505ef50",
+    "assets/2026-becoming-ktpl.webp": "502b1c4f5b899d4f523e34ce8f933d21233fc37a3061a71aa1618fb1701fd100",
+    "assets/A001.jpg": "beaa6b7f897081a55f4052248c8a54dea46c8731817ffe5b2e32a8db7a18f4ac",
+    "assets/A010.jpg": "fcba906471f15e7118877e592cae45e24ba085b7d39bdb1f40912a13b4ac4fb7",
+    "assets/A012.jpg": "eb50ef19fcfa7be83f2b43c46cf882b54140c76ed2a876981ad774941c911f1b",
+    "assets/A013.jpg": "5aa75d0c1abb004285c30c3bce46ad96b1f5bb19d352cc3ef7f1c1be774100fe",
+    "assets/A018.jpg": "0fee2d9bca74163ccd946fc6ac4ff79a1fdf8e84a9f06fcdc423488009523d84",
+    "assets/A020.jpg": "96ac625ffb4701cf74365b850c07211c2e8a0ae81ca08c8581dae3af29d8b6e9",
+    "assets/A022.jpg": "6dd5ba3e3699679cbe39d2f942757c54fa8287aad1e4f5857d31835d44c0c4cf",
+    "assets/B001.jpg": "4d03fc114e581e31a3a98da72183e6d4ee99a030f6bde4016afa43f99adb5638",
+    "assets/B002.jpg": "a3f70d01f95f59fe9ccbe6658bc1bf62120d8944a57161ba8a86b5433d7d425d",
+    "assets/B003.jpg": "cfbd03a4db5740349b78e39a82555616a6a6ca5298a8631b0365c3b2f28c215c",
+    "assets/B004.jpg": "60cba7360793d9e893516d4312e0f92ef4a24095bbbb80cbab563182233d7ad8",
+    "assets/B005.jpg": "303f8642f8c917a1777f60ef59e5e60d69dfc3761d6d660416b57c0abb4f8de7",
+    "assets/B006.jpg": "c351555e0648926f7a57df84a64daa69ce980ba322cf3257242777b51b902257",
+    "assets/B007.jpg": "ae05b2c71255f2a5ef2b26808b2936e2e1a6b9c1cd13688b3d2291527baebbaa",
+    "assets/B008.jpg": "900f5cb4971d22e2ff163ff1d3638d41225dfd7ad9918d2228b924323a86999a",
+    "assets/B009.jpg": "4ab4037d851f648c916da086f2f22440f686a1e63ba70be12e26106507970641",
+    "assets/B010.jpg": "59e6aab1538f85a741faf1388e5ca70b02c959e51d1d030efead12648d11ddc9",
+    "assets/B011.jpg": "0379f0d156ad257b94190797e3d7af8dbbd65a3c0f993afb259d40fe29b7c0e5",
+    "assets/B012.jpg": "158967bfc93cda6ecd7645552bb3cfa16d8e1efa2962203e110b19fd572960b1",
+    "assets/B013.jpg": "4a730cb9a383f84e515eed6ebd217e8879ed7adf91cdbfa6c321e546d8a911c4",
+    "assets/B014.jpg": "668f40e6afbd68d2a503fa6e0dece822f4ce09aea939153d207beba09bf08572",
+    "assets/B016.jpg": "e897dcc8c63ce8e2e35129d0d3de0d1182ea4251ac536e967021cceb68b69154",
+    "assets/B017.jpg": "4b06ace2fe6f50d789bdc9614baeb48c88bfe6cc32b4e2b0731a651aabb4617e",
+    "assets/B018.jpg": "f52ff51b35aca0144187b096d26eb0a62d4826027a5353b342d89d3a5b506e0b",
+    "assets/B024.jpg": "f45c69a32d1ae3c4282acb7007305c1fc2d91846987c01b86d23338bf6da7cbd",
+    "assets/B028.jpg": "598e4515ce1d20fe1477e712b9a0af789109ec76fb24cd01a0eaf9c7418d0499",
+    "assets/B030.jpg": "9b76ff2893298f43d985ff520498606859fe48418ab627f8e0abaf076fa949dd",
+    "assets/CandraFebrianaCollaborationProfile2027.pdf": "80cc762ad24baf2b5f07abcb0f102b51ab9eba8532b754c75edc0f19e4cd7d9b",
+    "assets/a3-editorial.css": "1aa399b1f645de413ae41b7c50413f7556ef90f73a208ac1531a602c448c4b45",
+    "assets/a3-editorial.js": "59d14cd43f3f4626d5750cd6d2ae419c69f4c79ebed7cd3696e36c86a4c6c274",
+    "assets/a3b-bilingual.css": "d25d57bb120535c3c9fc6fc232d5c2500fda8b7cfb8dbfa36b4b5256f2f4651b",
+    "assets/a3b-bilingual.js": "444c055be5e71241dd3ffbce517a90606a1fa9c438852f2d2bec6b99c0d83930",
+    "assets/a3b-page-pairs.json": "3093e99471a17fa5b537841ecfb809bad3e6306a8fa9162c9d3018ac1faaa70e",
+    "assets/a5-refinement.css": "67c7f5cfbd87f4164fd69572ace45d6d39fc5c630a18c76ea8f9deee2d804c04",
+    "assets/a5/A010-clear.png": "8c8377c1a12d0e32cf4416c131f74b9ffb3de3df53b1fcd68d0b55ca5832d392",
+    "assets/a5/B001-clear.png": "e8b3a389c72660900a0d5aa53ea6181dd333d723e16d45b5e49fa15cda8ebeb1",
+    "assets/a5/B002-clear.png": "458f46043063dabe53872447250f1db87c530f78e03d3d75eeb5f126dffc7d9c",
+    "assets/a5/B003-clear.png": "334c838df23ff58bc292e5c107df30ec1ceae689946ab5d5f7d5fc14fafa2f1a",
+    "assets/a5/B004-clear.png": "8e9a803768b8630a0d24017c5a6f328283c9e606e1aac4de803f8ad7255aadd2",
+    "assets/a5/B005-clear.png": "25e7fae6c9f9c27ebeed67d3264994534bc555479dea1e3cb98b0506e22e9351",
+    "assets/a5/B006-clear.png": "082c29933fbc7026ba3e1052872b1eb23af6459c176bfa128c8f4615ff853d98",
+    "assets/a5/B007-clear.png": "201fabb70d21c59cd9367cd6435435b78e41ecfcc5a83746a4a6c42cc9df87e3",
+    "assets/a5/B008-clear.png": "430c6d809a7f1dc549cdb2215c9ff80b848beb020748731f324fac2f28c81b25",
+    "assets/a5/B009-clear.png": "9924a1ead9a5ae64fbaa5b12f13a17bd5415924bbbfb563dd23de76e19829ed6",
+    "assets/a5/career-academic-logos-clear.png": "ce31ec14d9416c5e692b5739590f013656c8e24bc636b4d9453dd7eb989a274f",
+    "assets/a5/collab-abstract.svg": "b59602ad3f3b736b02f38cf4de45848c21c175154f32a542aafcc5a64745ec23",
+    "assets/a5/collab-en-cover.webp": "4ddc23504735d0795e727d8cc35f35ee5cee13bae5edb0a342217e0faa2a2aec",
+    "assets/a5/collab-id-cover.webp": "6ebace57f08c14beb172b62e76341ffd0c6b946e46d59b4f6e1b2e97755c4e25",
+    "assets/a5/cv-abstract.svg": "623848789ceaab579f0730b4308ecd99de8fec59472702f078c36cec25ffeaf4",
+    "assets/a5/cv-en-cover.webp": "96139e557260cf83d0db332ef223297dd57f27c468b0d2246bd84fc761bf342b",
+    "assets/a5/cv-id-cover.webp": "c605c15ad74f60c264399a66658be2a859cbfcdee3272eaef16e3193c3feaa84",
+    "assets/a5/portfolio-abstract.svg": "793258b800bad80023985cecc2a61fe9aadaff2f3948fbea0e7386e77d51f761",
+    "assets/a5/portfolio-en-cover.webp": "4201c24c51b4cc229103286d5b1fa6ebe71f29cc7ca38c1b836aa158faee2bfa",
+    "assets/a5/portfolio-id-cover.webp": "273f4e43475e926ec5120f904dd06028cd89ba1ae846be144b5aa629ccaccf84",
+    "assets/a5/work-10-sgpp-clear.png": "6e37d34fdc046590aa6cd2ca6c27206d0be87c51c8357f868a2e71f47554a43f",
+    "assets/academic-banner.png": "86d2b5c05e5f32b610767733b1c1abe47b7dfb8cf517793e7445fd203985f188",
+    "assets/avengers-physics-aftermath.jpg": "fa4c1fb1fb73c580e8da4aebe0c7202229ea3bb7a8042bb235fa75f74c4d5453",
+    "assets/avengers-physics-collision.jpg": "0be723d9299da0ef9834be42380691414fb721cc6b5b29b058c6c2dd9734d867",
+    "assets/avengers-physics-hero.jpg": "0abfe21ce5151d4d5ecf5b52fe5e656726a032a4c6453d5bbd60e6ebdab70dc6",
+    "assets/avengers-physics-second-earth.jpg": "293d921998416d15bcb92b2c54782ee99c00c945a35601b17a5bb3bde9f5f402",
+    "assets/barbara-and-candra.webp": "5e857685872e4a27f60b7036013a11083d1b246329efa3ea7489a6bbdfdbe9a2",
+    "assets/barbara-portrait.webp": "ee9b39577f718786a3fba0e9d6ac582aa67d40619cc65711ab34786a93e695c8",
+    "assets/barbara-yawning.webp": "79f520a54e5a838d9aee1ec6d9efdc746493bf6a2672a877bf9fd578f69892c9",
+    "assets/blog-tools.css": "c61904b12395b5d41ddf9b35ad841ecd1aca0a20ae74cdaeac22a4264519bd64",
+    "assets/blog-tools.js": "5b94e02ebbe5aba5a504695cd90e397020b180ccba2e92fd36aab7b8eae1f170",
+    "assets/candramind-hero-collage-v2.webp": "87b226b503e522de74a93166c8c00560ecf8e476ac5659eaba97a0590220d5bb",
+    "assets/candramind-logo.svg": "d0abd83f7ff35fd9a8b8839a61a52dad99e343a0617b7c348efd2d60eb7a8327",
+    "assets/candramind-mark.svg": "8200914fd1eb6f040085b18c511d1fa747cf2484b41b74ab4942cb86bf78abb8",
+    "assets/candramind-social-preview-hd.png": "4d87011ec6894e1c457be07b0e6b00e48a999d831e35bcb6d5f55dce2c183894",
+    "assets/candramind-social-preview.jpg": "2226910651d3ed8a7a642885b851d070a135a1c49f34c8fbdcc0afa869e3ac0f",
+    "assets/candramind-symbol-monochrome.svg": "b36f23dc8b8e46665d5798d6f01a5ed7b9111e547a5f6bde3f560c1e2696e889",
+    "assets/candramind-symbol-reversed.svg": "a03577fd82a3289c584be20a8de5926aca0efab81b7ec87ffac8fa346cd8651e",
+    "assets/candramind-symbol.svg": "32216f76e163212b0a2830d85c258265b7653677b69a168eec28e61dd880f1fc",
+    "assets/candramind.svg": "8200914fd1eb6f040085b18c511d1fa747cf2484b41b74ab4942cb86bf78abb8",
+    "assets/career-academic-logos.webp": "0add99781cb90016342b42e4d0445b9bba564a5a91b05d6f1814ba1e396ac9fb",
+    "assets/career-v2.css": "314dea640ea4a493595f289408c11c028dbd2e0d2da6d3ec248a7606e758270d",
+    "assets/career-v2.js": "fe2290ff64bfa62bb4fe40ff87531cff998a5d04b876e84b0bc1b2dc060e302d",
+    "assets/collaboration/aceh.webp": "84820a6b022474b1567e5b7fc8d70a47b2b8b8f26fcdbc988b4d0b316597ddc4",
+    "assets/collaboration/banyuwangi.webp": "3495d2f1f5d49e9ed9e671d8c26c1bac6510eb1ddebca4c530d8b0e3c2fed65d",
+    "assets/collaboration/collaboration.css": "a08967472e1b018b776384476311e1e150e7c76a8e6362f05f85b7498bdfe236",
+    "assets/collaboration/collaboration.js": "e2cf8e28dd4ad309e84040dabccc453814bf285823f922ccb75f4477aef65bca",
+    "assets/collaboration/corporate.webp": "c08149cdfa8df6319c3eaf658b9964deeef7e9108be8b2e916d9b8bb8979233c",
+    "assets/collaboration/futsal.webp": "671429cda68605ed435be25557a4b72124b907fd20d0085ad57a45981baa2bc1",
+    "assets/collaboration/ktpl.webp": "c5cc792b12eed86d5e9bea92d591278d03abaff37ecf320a4111ca3ba4ab73c6",
+    "assets/collaboration/learning.webp": "beb0904ec57d1db86baa76da2fe2102b89f82dd92bfb4f82585790d6914acd7b",
+    "assets/collaboration/portrait.webp": "449af2703deb20787c7ef5eff9f616715eea89fcab0232efc5032e3cda81f28b",
+    "assets/crowdo-uny-webinar-2020.webp": "764fddc66a066fe35213f7e5131fae5d1de90a619cd139b7409d96e83e7202ae",
+    "assets/editorial.css": "619d2efa02c5fea29e8fd65a9deb5724d0c31facffad242bd22eb1021906c5a6",
+    "assets/family-rice-fields-hero.webp": "d6162c4b26359a987e8d1e70ea45ff54e260ff2251c5e26ede3ed66b57f0fa62",
+    "assets/filter.js": "5452abc2b20dc59a6c4ad86a9a7e3a5d44645b01a48cb9217fb681ecf13bd5da",
+    "assets/financial-inclusion-clean-hero.webp": "c14fe6f0717a0d769cd652e608e74c1e756bee9642d63617da2e10421b7a4ac4",
+    "assets/high-iq-paradox-hero.webp": "f85115510109331e4643a8c14e2917411c220219d85c8ba53de057457071b46b",
+    "assets/prixa-jica-hero.webp": "59cfe9dc7438e06c10e2d5e26f6808665140a64835ca9175ba08c5c70ca1c350",
+    "assets/profile-v2.css": "dcd7f45abfde3564f7dd4084a1f23e4950bd402f24f7f7555dc13177dce62ca9",
+    "assets/rice-harvest.webp": "e4f060058e6c48bcc92679f1f7322dcc917784d3323c0e319f5f89caa4927c09",
+    "assets/rice-mill-hero.webp": "e6c353ba99e023ce113218a017c7a677cf3c170ba626ea1c96f5a43de40b27a7",
+    "assets/rice-value-chain-hero.jpg": "dad6c291adb2dcec9e56b830212d6e40b179e248bbb3ce25cf5150da31573af1",
+    "assets/rice-value-chain-inputs.jpg": "0cfe04c0fe2b88ddc5eb5b4e3d94c781ef1db855a6c3f3fe63546d9f6b208494",
+    "assets/rice-value-chain-market.jpg": "0d598fa3ca5bf1a6f26636ca0729d3ae1a90b10e3437e23d94674861a4d0d571",
+    "assets/rice-value-chain-processing.jpg": "3cdda501d7df25b3fcc6bbf77154ac72baaf4203c1088939530e9f88c26c1b30",
+    "assets/rice-warehouse.webp": "00b857624626fb65ef8a8cee4d39bc29e5e0c7dac5d97c49f548603865b09dcb",
+    "assets/selected-work-v2.css": "459be4dc01619058a89c693e50b699f886f5557063807d69e33a9c8e340f4546",
+    "assets/selected-work-v2.js": "19f5a363bcf509e203bc8fbc947b3598803e9a25b06aab48dfcc944f31d21e43",
+    "assets/site-search-index-id.json": "2778829e12071eb7d11ee01b5fba49c711a7e7cd7ea1c8654610b2f812dff838",
+    "assets/site-search-index.json": "84888026cfb43083a76747498c8e72f375f0cee2bda7c5748d94757cb015a3ad",
+    "assets/site-search.css": "12ce48f39aafafb524dac29f43ea431d13945385149293f539691916af68830a",
+    "assets/site-search.js": "164959ede63322e352f3cd1a553ada2ad846ae2693b8a014467c2b81f39fc0f8",
+    "assets/slow-living-solo-hero.webp": "167ce387dba7db84951947e82e8b63e53cfd5dc3eceeecb80bd254d3ed528ddf",
+    "assets/social-butterfly-hero.webp": "5fd40156fae8b23b13d53a235a2189d0e00ccab4cfc0e2ad8bd2114a6252abe3",
+    "assets/style.css": "8a7c0e33ed3162461a6436c63d57fa1b06d3f26c2a4534ebada9b7cf05500548",
+    "assets/who-owns-the-complaint.png": "944d414d776947c4c8628487af746000e1f35d6c4fe4eae14258452cb4eeb4ab",
+    "assets/who-pays-for-sustainability-cooperative.jpg": "1663b8c42df14e7db8caf41a522910793b7055effc869917f4a6c839a327989f",
+    "assets/who-pays-for-sustainability-farm.jpg": "548dd9a890d93b33c3fc25055e3f98af7e71e3ede75f4f938c182d6fa86e4fa2",
+    "assets/who-pays-for-sustainability.jpg": "e4c1a86bb1a5eb20524c0af7efa53229036ebf923e4bb4daf85a1299643597af",
+    "assets/work-01-keb-hana-building.webp": "31e5cfe6e3879689b51767621ab5e401b84f29617e97da4a66f8070753001bec",
+    "assets/work-07-warehouse.webp": "8744c52233127683d57684d94351b52059e7006840beed5b24a047443666e699",
+    "assets/work-08-quality-education.webp": "bdfc11e0eac6ab2e4a5241acb339b357df43f0f43e0f989c2ef4a39c2c1e2f84",
+    "assets/work-09-embassy.webp": "befa84d5f0f15b72d6d812454634e993d0c7f6eec62128e9274aed713df70784",
+    "assets/work-10-sgpp.webp": "70b96e44d108b376522dd79ae3b7933707d391deb063b58ab5349c52e4b29a08",
+    "assets/work-11-beyond-banking.webp": "179cdd619eb516245d0a2a11487abbd0452c1702358bc45bca672b1374b73f69",
+    "assets/work-12-reliance.webp": "80d4c8375d5909dba806ce730f12a95086af1f73f338f8bfa47322545e422944",
+    "assets/work-13-ojk.webp": "e8cfa4df2b80518e1847e5671dff80c73d949f15510aef519536e093f6c81fec",
+    "assets/work-15-shop-r12.webp": "9f4bc602eb627cf1f2fec854b8a526c4d2966b59c3551aa3b2a46bd97d6bd4f6",
+    "assets/work-19-crowdo-media.webp": "30fe60b2ca0710a340357cc718271cc2c2910750c4828c4e6f59d7021ede239d",
+    "assets/work-20-prixa-admedika.webp": "655700c0d11091ddcb3b30ae395bc609bd49643a8b081ff70db3f7c921839ad2",
+    "avengers-doomsday-vs-physics.html": "e326f7d39f5dc12a99b7cabc09febf13cdb9e96d4808bb4be4dd7dc48e522acf",
+    "blog.html": "e108f07c9eaab0ca1e2dda4511bcb42f653deafebdee0f960258c68ff889769e",
+    "career/00.html": "5545158b8879786e11783af08a890f7f1ed5425ce96ff6bec06e042e8fc4f778",
+    "career/01.html": "18903f35b17e7a271c3d808f49bdc4fa9680bc00c2ab010264a2385da782b4d2",
+    "career/02.html": "ae79cb73d59bb11c9851d65181390b8323cbb4958603980379baa259fcc47b83",
+    "career/03.html": "82500237e19e9643a89c8c027b7066d325d34a66149aca334a42f2b87cee3fac",
+    "career/04.html": "e84f6b527265e73ebd0718d4d98b62bad83dbd69fe43e6fc3c5afc3f4afd90b6",
+    "career/05.html": "a2a762a42a271d8dfb0126abd8d32befac774d3f56358d52b03ff51b7cecb643",
+    "career/06.html": "d10f504010b0f0da84354a08f050abb352979f7b7ae3cd3cd11ac393bd3f0f76",
+    "career/07.html": "19ce041f6b9429ea36303dfca93aeb8dc79560d8de9c20aff016fff16144eda7",
+    "career/08.html": "2ccb1c67841eab00cdd9650714edd01f949183eaa8788123317a4f1ce02b2fe9",
+    "career/09.html": "04dd614ef643241e9dafc2d07aeb6763077cc855a7160eaf5e373bb7852a1190",
+    "career/10.html": "29e4a22e398b678ec0d20e7c020d603a32ec0309cdf8964601ac75938f71aeff",
+    "career/11.html": "964ab609f35ed319e1bb4461b40054e004d5b5b6f68e0a1a78d868f3843d6058",
+    "career/index.html": "c3c3cddd75b46994c91d3ec8e278ca1ec7ee8db14e382d4d67bb0969c15c85d1",
+    "collaborate.html": "6d864f17c215e2c410483617b26d837d6b0e9911c3a9b9dd0ee8206186c750d2",
+    "confessions-of-a-social-butterfly.html": "609484303fe6708a5125cb10192da8167dfeed5095470b817e47b7dbca9098a5",
+    "contact.html": "bd1de69b700b839b0596a71316f34dfdf3af35eafb6216169b436e7df68798e8",
+    "cv.html": "975715b5461ad68422c78d4c77e5d0e22d0e2ba86ded7786b10a1a72412dedb5",
+    "downloads/Candra Dwi Febriana Executive Portfolio.pdf": "a6367c630e2a62c1bf356d9d9d0b26b17e54e275d639851685c5be985cd9eb57",
+    "downloads/Candra Dwi Febriana Public Executive CV.pdf": "7983abdb1d045ee48915daaf6faafb73ad5f3907696facb128dacd6e58f5c235",
+    "everyone-loves-rice-nobody-wants-to-farm-it.html": "7fb33913013cd8be7476fce82680e0ae625eff2e7f35a7508282cc73e699cf4c",
+    "feed.xml": "516a018e64242f3a8dc07c879f1161b29d0608cc360a5560ec97dc884970d3d0",
+    "financial-inclusion-collective-business-personal-debt.html": "ff6cae937a84c1e56bd559853a8cae70ce140653749e2edcc30746c6c5d8e88c",
+    "forgotten-middle-rice-economy.html": "7e5657884dd9911613e1b67842463ad6aa70c20a93e99d59a2568b56cc32e035",
+    "id/2026-a-year-of-becoming.html": "a52370cd9e8f2b1f9f0a2946c0aff8e00607c270e040bb12b48dd4f12382d8be",
+    "id/404.html": "0476be19ec7eda265dd9d85c5c69025f136aca077723a3bfa6f669a3c81ec922",
+    "id/avengers-doomsday-vs-physics.html": "c841cd46dbbc826bae7dfcb6409a30e213244ba715bd8d1ff23de4f34124f3fa",
+    "id/blog.html": "7e5f4fee31577c1f4c0fb64337ffb14d9b95092b8c619462b0347d2f2313a98c",
+    "id/career/00.html": "6364178f008488cf2f88945f4eca9fac8ca32e3c12c6a5b3a0fca68ba3c51407",
+    "id/career/01.html": "5294d064e937ace9f8a8f31cfc17328d797449100366a231ce50a18f1ac15fb1",
+    "id/career/02.html": "1a0dc522cd8068d14529f64c548dd68c33994a8f2abae026cf1138f5dad67352",
+    "id/career/03.html": "fa7c5158934f1787954cc63d61c897fc13b980d2cd731b989e0fa21f647ae853",
+    "id/career/04.html": "84dc2e77191e1e0f1c36ab05e66689ee9401063fec70316d64e4d4e6227e760d",
+    "id/career/05.html": "8d908080a7f47fc9ade7177a21133d95ddcb3efa56b5000a5d4c92d4ed265bf1",
+    "id/career/06.html": "5696d1269a081ff933454d252b08dc8dcbab3928c773b205d07b9c124d034ee8",
+    "id/career/07.html": "d6c42b7a7260723e49d866650425f58c858f8949c34a74425a407a0236723b61",
+    "id/career/08.html": "ea090b1ad87007db12085095bdb382e400249ba7c5947d438709d8867aec2bda",
+    "id/career/09.html": "082fcea00fcd116088849fdda17570053d1e5f2a099ce1a95135d57e872fc9c3",
+    "id/career/10.html": "84b0e64e885a2ede6fb610bec981e9445658712c5cec6be4501587a0e8b37d81",
+    "id/career/11.html": "006e1bb6d46e20ce68c6626586d8139e0051b586ac95fdd016513bb23bfb3133",
+    "id/career/index.html": "08a4fa5251c16842dd83bd9dabc620d4a2372aefd7b22fd6e194f81f002e50ad",
+    "id/collaborate.html": "bad392347f65bb75fe1094b328c202e74c01fd734f3b2b09eb4fe35c92a916bd",
+    "id/confessions-of-a-social-butterfly.html": "a17ded4ba6c4c6772a0d110262100073f4c9d90e0ad557ac92a00d54124cce25",
+    "id/contact.html": "f6d06b09c2673d3d04b275959719377e2e76be7dca0767a1f51f20eb01e59855",
+    "id/cv.html": "b44592fb7c61385da4588a523a0bfa96643189b78dd55ac6c18e58e8a2f80f45",
+    "id/downloads/Candra Febriana Collaboration Profile ID.pdf": "0e2dc7b38698055fa376a18ae410f8da0d5b27ac3f21a49210b2c840a609715e",
+    "id/downloads/Candra Febriana Executive CV ID.pdf": "37f853861b1a1a184a62128a56f774d37266909667d75cad4f0dde20d7d9d308",
+    "id/downloads/Candra Febriana Executive Portfolio ID.pdf": "357b2f632b95b6a776f9d74ad2c0bf7957aa07fa8e953438f712cc6dd04f66f7",
+    "id/everyone-loves-rice-nobody-wants-to-farm-it.html": "d099048d22f811539c14055865a2e8c30fbfa4914bd78fd45b6396a9f3425035",
+    "id/feed.xml": "eac104b4a7c08229fa926eb4ef3c63d3a6f4d014886022facc414b3ff8c7e481",
+    "id/financial-inclusion-collective-business-personal-debt.html": "6f34792079737bd0027651eef0027166b707b1e18b07d07e8b7affaac3e5200f",
+    "id/forgotten-middle-rice-economy.html": "65fae872b41c083c58ba17c8a362a1787f00659cd2b2ce0a97f6416011f8a5d2",
+    "id/index.html": "f6f74e5fe980fbf1e46f610440080b567f26f73661398c0209ed0a10c6863c8f",
+    "id/profile.html": "b2888474a2b8c86f077c4ae92a617452680f9e1cfef19d593315d02523552af0",
+    "id/slow-living-in-solo.html": "b76ca2e81363825b969096eef052bb3c9b76029ea6d400bc5ff59c0ebcb6e359",
+    "id/the-high-iq-paradox.html": "a373b6016eb35e6c0a5aa603fb2d4f099de41b1757c2e0eec50339a054b35d85",
+    "id/the-internet-belongs-to-cats.html": "3ef63fc66a465d43d244f5373901f4cc52f8bf6378645efec0d1b8e0cfbbd145",
+    "id/understanding-indonesias-rice-value-chain.html": "39d36c034a55a46050c9b2612e966f2826a11d545bec17da6dd4f6ea3a9fe320",
+    "id/who-owns-the-complaint.html": "fa464f7f85dbcf41738a753017b0b28ac339e65863bafeae6bff3cfc00580b59",
+    "id/who-pays-for-sustainability.html": "43312c41ebc0da77d0c75dcc023bca539fbf4817a5ff091d7a0fc18046e040e3",
+    "id/work/01.html": "7805b22210eecc4ee52f4f143d290a5d44045457cd9664eb17ffa9252971dc89",
+    "id/work/02.html": "55b76d67f607dead770f3e641f38569770101400eac24b491080098cd7726886",
+    "id/work/03.html": "d7c89445bfecdb3088aa969c889f099a1f590b655ecfc52b395ca0dee1dcfc86",
+    "id/work/04.html": "4fcf886ed1f0d5f77f43eebec820b15f96a52f7ce18a257439a3cf57191c5cfb",
+    "id/work/05.html": "4f574351c1da399beb17f165ebcd4aa76786cf4fa06d2e75c678cd5dcbb998ed",
+    "id/work/06.html": "36a42a9092082f79c572d4b9fd908fdd45db1241b65ae5a680c7094a51557488",
+    "id/work/07.html": "3f7c824afc6fa7a6779c9419df56d33ead18f0d61b06f7fa93c0b77cafa4bd29",
+    "id/work/08.html": "cb1df2e83a742c5a63e2b41b472b58992164ec7e6cf8560b4ed48d4b2a6eb88b",
+    "id/work/09.html": "63f94c35c2d213002083f4db1ec5788ad4297c01a623f042523a983fdb26dceb",
+    "id/work/10.html": "1bc9095a32442ee9e84126c3aa43b70aaaa31ed9ee836c9d4a5564aff4cc01ed",
+    "id/work/11.html": "f0a915bf648a6b913518735ad30aac4f9c32ecd16aabbf2be96b6675a8843697",
+    "id/work/12.html": "d927618ca7265599c844322407266e75aa9abd5b3c89c92bd39d3372c0676506",
+    "id/work/13.html": "be7acea8004d44c2f8ce3882be60d6bc980d9aabb7bdf8c0770962fbea06a86f",
+    "id/work/14.html": "d08e29f3e30bdbe8090b7a61687f2a62a8765ceda286fea52eba3b56b3a4307f",
+    "id/work/15.html": "78b81555ba137e087a1fcfa1e952114969858825fe881272e0d9f34286738082",
+    "id/work/16.html": "5d61b844036b8df54c15fd2dd749bf4c0ffa3d8bf3add5133987f6219d3ea089",
+    "id/work/17.html": "ea40301b34d432331f9438519030fb121ae44748c450f0917048cff681ad52da",
+    "id/work/18.html": "ff759b130ba148927900a0dc0de08a23b5bf5e6eb89f0935827af4ef9094a565",
+    "id/work/19.html": "1fd5f93ba1f2f0de933fcf6122c0894e44747489fa44e200beb20b7eed752859",
+    "id/work/20.html": "982abc0c2e8c06daeca19e10d4694d3e9e6477cba95a1da49984279002b498c5",
+    "id/work/21.html": "9e960111148cacf156543729fa845c02c10265834727ec7ba1fb8c4578501646",
+    "id/work/index.html": "4f4bffaf0adfc830a858797f4bcf255ae15142009334e5f0801310f25e595160",
+    "index.html": "39dc0e4b635de28b4616de46d0bea15af2e60a8b303559baab1ee829bac34d39",
+    "profile.html": "72ee9dea5e40d1af8348583f28899b5690cc60abe040a6700e8b986ad3559153",
+    "robots.txt": "6e7538f42272d00d8eff1f3718623a0198af2e22416ec38f65c324c51cb104ce",
+    "sitemap.xml": "1a3d0291dcaaa29e8445f4d79661da74786fc857ced21d28c204089c138eaec8",
+    "slow-living-in-solo.html": "1446050e32aae75451e912b44caa49c2da824f58855affdf5d4c3b8441b40933",
+    "the-high-iq-paradox.html": "1a3f45a901e80f9fa061b0d0788ff785ecf1bafd84f2d19196afe3eeb61fe62a",
+    "the-internet-belongs-to-cats.html": "bd22cf66eded6dbe1ed4cca2196aab300c79ba14de09e0399e286184de82ac9c",
+    "understanding-indonesias-rice-value-chain.html": "8afc64ff129d3aab3471bb376ed414aeb8cd6f539ee51f1efbceaeb2bc3eb78d",
+    "who-owns-the-complaint.html": "e8cc97d48a0acb001d9f91d49a8ef9980b977c7674b1ed2dc8d1c153b6f4f308",
+    "who-pays-for-sustainability.html": "6ec1f670433dd230f6debb8857ee21b69d22f6b4a1bf56bac7e3e46986c799e8",
+    "work/01.html": "f049f34ee1a385aadb06487f9460b8abcbf1b43ffffbdb7109fa9d5a1fa607e6",
+    "work/02.html": "d9e4230b610173023dd10a3906b683d8c5c78410f73c57b57900fb9675b559d1",
+    "work/03.html": "8a690b62b8f5dfaa99be97d62a9bc14f90ced828cd53f21b5e1912f9b7198102",
+    "work/04.html": "4967bb11232791796fd07f0354407dd887bacad5528f67fba8b1d67fb07c62c5",
+    "work/05.html": "a6671a4c0c0acad0413419be5a062cda139c66ca4ff2c09dcaa5751a5be193a4",
+    "work/06.html": "95e4f6a45cb49403e6861877ecbe60ae11efa5083328fe2eeff4a0cfab1a087f",
+    "work/07.html": "6f6daa3aa0be567a813120f390520ac95b13f044342bfc508eaedd6d2f6f710c",
+    "work/08.html": "949094d50dd500f8ae1cc26f19cc6c0b2a0b4227e594c7300ca61678df69c483",
+    "work/09.html": "7a3e87ffe7bf16f0f0c4d2ece325282126c48c35fbc44d8ac106359f9707d8b8",
+    "work/10.html": "90d245a0f96640c4448c879b5b18d72946ac29eb893d9dfbdaee0223ef608ab0",
+    "work/11.html": "0cb9f544c834788dc38312f7a358092e8c37a21d601f223edac67fd442bbe2b4",
+    "work/12.html": "7f85d3ab18b724db4f00dee78f3c0a4e17a4ce89e2868bd40e22e1c9719bbafd",
+    "work/13.html": "76fe60d1b8597aedddd2fa635959cdcc166c1e6ec8e4bd09292cf7cdf46efdfd",
+    "work/14.html": "bde5ceef8d6d345ce577b9135c38e9c59a3a8c8f54ba5809a93d7b6bd1d67edb",
+    "work/15.html": "b2f7ea571680a8590fa672542031171c3b64d8817133a9b28d36414ec23800bd",
+    "work/16.html": "44f56a247af7bb2900aaf2ddf37c2f646a2bc66703f87a5b803cf9e5a168fda6",
+    "work/17.html": "ddf1e40788383786f76b8f1a061fff6a49f8d6dfb9336a58739d4a65da07c954",
+    "work/18.html": "c9b4d94c1e01b46447aa93ce5165ec0d84b6b0c76866aeee2a7061750339d60c",
+    "work/19.html": "10198a06e07777682de5f5a901e53f37d16fa377a642dd238ffe99ac80fb25c7",
+    "work/20.html": "1ce5a083bf1c9755696ef9b04d9793c4f2f1e62f31d2dae940bef0417916d118",
+    "work/21.html": "dd17dfb0cf4ae0a651c8e6942aeeaf34dcd8cdfe05aaef72153b013be807a62f",
+    "work/index.html": "2d7e6f5169ea523e62385ec4b3981c7bd519a2a53a0b06c3f8d7d051e3f532bd"
+  }
+}

@@ -3,7 +3,7 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main, a4-critical-qa]
+    branches: [main, a5-v2-critical-qa]
     paths:
       - '*.zip'
       - 'site-overlays/**'
@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'a4-critical-qa' }}
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || 'a5-v2-critical-qa' }}
   cancel-in-progress: false
 
 jobs:
@@ -1199,14 +1199,16 @@ jobs:
           PY
       - name: Apply approved A4 selective overlay and verify final manifest
         run: python3 site-overlays/a4-apply.py site site-overlays/a4-selective-overlay.zip site-overlays/a4-release-manifest.json
-      - name: Install Chromium for A4 critical browser QA
+      - name: Apply approved A5 V2 selective overlay and verify manifest
+        run: python3 site-overlays/a5-apply.py site site-overlays/a5-selective-overlay.zip site-overlays/a5-change-manifest.json site-overlays/a4-release-manifest.json
+      - name: Install Chromium for A5 critical browser QA
         run: |
           python3 -m venv "$RUNNER_TEMP/a4-venv"
           "$RUNNER_TEMP/a4-venv/bin/python" -m pip install playwright
           "$RUNNER_TEMP/a4-venv/bin/python" -m playwright install --with-deps chromium
-      - name: Run A4 real-origin browser regression
+      - name: Run A5 real-origin browser regression
         timeout-minutes: 12
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a4-browser-qa.py site site-overlays/a4-release-manifest.json'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a5-browser-qa.py site site-overlays/a5-change-manifest.json'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -1225,3 +1227,23 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: portfolio-${{ github.run_id }}-${{ github.run_attempt }}
+  live-verification:
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live release checksums and sitemap
+        run: python3 site-overlays/a5-live-hashes.py site-overlays/a5-change-manifest.json
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/a5-live-venv"
+          "$RUNNER_TEMP/a5-live-venv/bin/python" -m pip install playwright
+          "$RUNNER_TEMP/a5-live-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Verify live browser functionality
+        run: |
+          mkdir -p "$RUNNER_TEMP/live-empty"
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a5-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/a5-change-manifest.json https://candramind.com
