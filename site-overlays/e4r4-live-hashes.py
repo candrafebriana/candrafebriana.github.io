@@ -11,7 +11,7 @@ def check(p):
             with urllib.request.urlopen(req,timeout=25) as r:
                 data=r.read(); assert r.status==200 and urllib.parse.urlsplit(r.url).hostname=='candramind.com'
             assert hashlib.sha256(data).hexdigest()==m[p],('hash mismatch',p)
-            if p=='sitemap.xml': assert len(ET.fromstring(data).findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url'))==110
+            if p=='sitemap.xml': assert len(ET.fromstring(data).findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url'))==112
             return p
         except Exception as e:
             last=e;time.sleep(3*(i+1))

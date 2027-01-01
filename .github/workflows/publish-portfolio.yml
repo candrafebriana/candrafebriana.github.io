@@ -1208,6 +1208,8 @@ jobs:
           python3 site-overlays/apply-e4-r4.py site site-e4r4
           mv site site-a55-baseline
           mv site-e4r4 site
+      - name: Apply Event Organiser article overlay
+        run: python3 site-overlays/apply-event-organiser.py site
       - name: Install Chromium for A5.5 critical browser QA
         run: |
           python3 -m venv "$RUNNER_TEMP/a4-venv"
@@ -1215,10 +1217,12 @@ jobs:
           "$RUNNER_TEMP/a4-venv/bin/python" -m playwright install --with-deps chromium
       - name: Run A5.5 real-origin browser regression
         timeout-minutes: 12
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site site-overlays/E4-R4-change-manifest.json'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site site-overlays/event-organiser-manifest.json'
       - name: Run E4 R4 real-origin browser regression
         timeout-minutes: 10
-        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site site-overlays/E4-R4-change-manifest.json'
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site site-overlays/event-organiser-manifest.json'
+      - name: Verify new Event Organiser article
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/event-organiser-browser-qa.py site'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -1247,7 +1251,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify live release checksums and sitemap
-        run: python3 site-overlays/e4r4-live-hashes.py site-overlays/E4-R4-change-manifest.json
+        run: python3 site-overlays/e4r4-live-hashes.py site-overlays/event-organiser-manifest.json
       - name: Install Chromium
         run: |
           python3 -m venv "$RUNNER_TEMP/a5-live-venv"
@@ -1256,5 +1260,8 @@ jobs:
       - name: Verify live browser functionality
         run: |
           mkdir -p "$RUNNER_TEMP/live-empty"
-          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/E4-R4-change-manifest.json https://candramind.com
-          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/E4-R4-change-manifest.json https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/event-organiser-manifest.json https://candramind.com
+          "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" site-overlays/event-organiser-manifest.json https://candramind.com
+
+      - name: Verify new Event Organiser article live
+        run: '"$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/event-organiser-browser-qa.py "$RUNNER_TEMP/live-empty" https://candramind.com'
