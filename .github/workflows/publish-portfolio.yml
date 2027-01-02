@@ -3,7 +3,7 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa, content-publishing-qa-v1, capability-stage6-qa]
+    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa, content-publishing-qa-v1, capability-stage6-qa, commercial-c6-qa]
     paths:
       - '*.zip'
       - 'site-overlays/**'
@@ -1235,6 +1235,14 @@ jobs:
           unzip -q site-overlays/capability-stage6.zip -d "$RUNNER_TEMP/cm-stage6"
           "$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-stage6/apply-stage6.py" site "$RUNNER_TEMP/content-release-manifest.json"
           node --check site/assets/capability-tree-v4.js
+      - name: Apply approved C6 web-only selective overlay
+        run: |
+          set -euo pipefail
+          echo '96767541f0e534d46ca08b11cd8886371205aa75284b9b3b789f91928841bca7  site-overlays/commercial-c6.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-c6"
+          unzip -q site-overlays/commercial-c6.zip -d "$RUNNER_TEMP/cm-c6"
+          "$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-c6/apply-c6.py" site "$RUNNER_TEMP/content-release-manifest.json"
+          node --check site/assets/c3/c3.js
       - name: Run A5.5 real-origin browser regression
         timeout-minutes: 12
         run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site "$RUNNER_TEMP/content-release-manifest.json"'
@@ -1246,6 +1254,9 @@ jobs:
       - name: Verify capability graph, social metadata, bilingual direct links and services
         timeout-minutes: 15
         run: '"$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-stage6/stage6-browser-qa.py" site "$RUNNER_TEMP/content-release-manifest.json"'
+      - name: Verify C6 bilingual commercial flow and selective overlay checksums
+        timeout-minutes: 10
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-c6/c6-browser-qa.py" site "$RUNNER_TEMP/content-release-manifest.json"'
       - name: Record actual build artifact names
         id: release_names
         shell: bash
@@ -1313,5 +1324,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cm-stage6"
           unzip -q site-overlays/capability-stage6.zip -d "$RUNNER_TEMP/cm-stage6"
           "$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-stage6/stage6-browser-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
+      - name: Verify live C6 bilingual commercial flow and selective overlay checksums
+        timeout-minutes: 10
+        run: |
+          echo '96767541f0e534d46ca08b11cd8886371205aa75284b9b3b789f91928841bca7  site-overlays/commercial-c6.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-c6"
+          unzip -q site-overlays/commercial-c6.zip -d "$RUNNER_TEMP/cm-c6"
+          "$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-c6/c6-browser-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
       - name: Verify live content publications and full release checksums
         run: '"$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com'

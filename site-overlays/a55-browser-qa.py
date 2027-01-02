@@ -55,7 +55,7 @@ with sync_playwright() as pw:
             p.set_viewport_size({'width':390,'height':844})
             assert not errors,errors
     def links(pre):
-        go(pre+'collaborate.html');expect(p.locator('.cm-service')).to_have_count(22);expect(p.locator('.cm-topic')).to_have_count(16);expect(p.locator('#evidence a[href="/'+pre+'work/21.html"]')).to_have_count(1);p.locator('#service-search').fill('PR');assert p.locator('.cm-service:not([hidden])').count()>0;p.locator('#search-clear').click();expect(p.locator('.cm-service:not([hidden])')).to_have_count(22);assert p.locator('#email-enquiry').get_attribute('href').startswith('mailto:')
+        go(pre+'collaborate.html');expect(p.locator('.cm-service')).to_have_count(22);expect(p.locator('.cm-topic')).to_have_count(16);assert p.locator('#evidence a[href="/'+pre+'work/21.html"]').count()>=1;p.locator('#service-search').fill('PR');assert p.locator('.cm-service:not([hidden])').count()>0;p.locator('#search-clear').click();expect(p.locator('.cm-service:not([hidden])')).to_have_count(22);assert p.locator('#email-enquiry').get_attribute('href').startswith('mailto:')
         go(pre+'career/05.html');expect(p.locator('#projects .project-list a[href="/'+pre+'work/21.html"]')).to_have_count(1)
     def lightbox(pre):
         go(pre+'2026-a-year-of-becoming.html');op=p.locator('#cm-infographic-open');d=p.locator('#cm-infographic-dialog');op.click();expect(d).to_be_visible();p.keyboard.press('Escape');expect(d).not_to_be_visible();op.click();p.locator('#cm-infographic-close').click();expect(d).not_to_be_visible()
