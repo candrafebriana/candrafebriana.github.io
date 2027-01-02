@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         p.locator('.cm-site-search button').click();p.locator('#cm-search-query').fill('Di Balik 150+ Event' if pre else '150+ Events')
         a=p.locator('#cm-search-results a[href="/'+pre+'work/21.html"]');expect(a).to_be_visible();a.click();expect(p).to_have_url(origin+'/'+pre+'work/21.html')
     def stories(pre):
-        go(pre+'work/21.html');expect(p.locator('h1')).to_have_text('Di Balik 150+ Event & Campaign' if pre else 'Behind 150+ Events & Campaigns');expect(p.locator('.a3c-lifecycle li')).to_have_count(8);expect(p.locator('#evidence ol li')).to_have_count(5)
+        go(pre+'work/21.html');expect(p.locator('h1')).to_have_text('Lebih dari Sekadar Event' if pre else 'Beyond the Event');expect(p.locator('.cm-flow-v21 li')).to_have_count(8);expect(p.locator('#evidence ol li')).to_have_count(5)
         p.locator('details.a3-case-nav summary').click();p.locator('.sw-quick a[href="#s7"]').click();expect(p).to_have_url(origin+'/'+pre+'work/21.html#s7');other='en' if pre else 'id';otherpre='' if pre else 'id/'
         p.locator('.cm-language a[data-locale="'+other+'"]').click();expect(p).to_have_url(origin+'/'+otherpre+'work/21.html#s7');expect(p.locator('#s7')).to_have_count(1)
         p.locator('.a3-menu').click();expect(p.locator('.a3-menu')).to_have_attribute('aria-expanded','true');p.keyboard.press('Escape');expect(p.locator('.a3-menu')).to_have_attribute('aria-expanded','false')
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         go(pre+'profile.html');expect(p.locator('main')).to_contain_text('IELTS Academic');expect(p.locator('main')).to_contain_text('Certified Blended BDS Coach');expect(p.locator('main')).to_contain_text('Barbara')
         p.set_viewport_size({'width':1440,'height':900});assert p.locator('.pf-capabilities article>*+*').first.evaluate("x=>parseFloat(getComputedStyle(x).borderLeftWidth)>=1")
         p.set_viewport_size({'width':390,'height':844})
-        go(pre+'career/index.html');p.locator('details.a3-tree-disclosure').evaluate('(x)=>x.open=true');expect(p.locator('.a55-tree-help')).to_be_visible();expect(p.locator('.tree-node')).to_have_count(12);p.locator('.tree-node[data-node="00"]').click();expect(p.locator('.tree-node[data-node="00"]')).to_have_attribute('aria-pressed','true');expect(p.locator('.tree-detail[data-detail="00"]')).to_be_visible()
+        go(pre+'career/index.html');p.locator('details.a3-tree-disclosure').evaluate('(x)=>x.open=true');expect(p.locator('#tree-heading')).to_be_visible();assert p.evaluate("window.CM_CAPABILITY_DATA.nodes.length===121 && window.CM_CAPABILITY_DATA.clusters.length===27");p.locator('#cap-search-input').fill('Mathematical reasoning');p.locator('#cap-search-results button[data-cap-select="CAP-001"]').click();expect(p.locator('#cap-inspector h3')).to_have_text('Mathematical reasoning')
         for i in range(12):
             go(pre+f'career/{i:02d}.html');expect(p.locator('#role-scope')).to_have_count(1);assert p.locator('#role-scope li').count()>=2
             if i==4:

@@ -3,7 +3,7 @@ name: Publish portfolio ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa, content-publishing-qa-v1]
+    branches: [main, a55-v4-critical-qa, e4-r4-unified-qa, content-publishing-qa-v1, capability-stage6-qa]
     paths:
       - '*.zip'
       - 'site-overlays/**'
@@ -1227,6 +1227,14 @@ jobs:
           unzip -q site-overlays/content-publisher-v1.zip -d "$RUNNER_TEMP/cm-publisher"
           "$RUNNER_TEMP/a4-venv/bin/python" -m pip install beautifulsoup4==4.13.4 Pillow==11.3.0
           "$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content.py" site content/posts site-overlays/event-organiser-manifest.json "$RUNNER_TEMP/content-release-manifest.json"
+      - name: Apply approved Stage 6 capability and contextual localisation overlay
+        run: |
+          set -euo pipefail
+          echo 'c315629430d29f79ba748af369363e6cd8f4a18450c7781768fdfb03c0aea870  site-overlays/capability-stage6.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-stage6"
+          unzip -q site-overlays/capability-stage6.zip -d "$RUNNER_TEMP/cm-stage6"
+          "$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-stage6/apply-stage6.py" site "$RUNNER_TEMP/content-release-manifest.json"
+          node --check site/assets/capability-tree-v4.js
       - name: Run A5.5 real-origin browser regression
         timeout-minutes: 12
         run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/a55-browser-qa.py site "$RUNNER_TEMP/content-release-manifest.json"'
@@ -1235,6 +1243,9 @@ jobs:
         run: '"$RUNNER_TEMP/a4-venv/bin/python" site-overlays/e4r4-browser-qa.py site "$RUNNER_TEMP/content-release-manifest.json"'
       - name: Verify content publications
         run: '"$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content-qa.py" site "$RUNNER_TEMP/content-release-manifest.json"'
+      - name: Verify capability graph, social metadata, bilingual direct links and services
+        timeout-minutes: 15
+        run: '"$RUNNER_TEMP/a4-venv/bin/python" "$RUNNER_TEMP/cm-stage6/stage6-browser-qa.py" site "$RUNNER_TEMP/content-release-manifest.json"'
       - name: Record actual build artifact names
         id: release_names
         shell: bash
@@ -1244,7 +1255,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.release_names.outputs.content_artifact }}
-          path: ${{ runner.temp }}/content-release-manifest.json
+          path: |
+            ${{ runner.temp }}/content-release-manifest.json
+            ${{ runner.temp }}/localisation-review.json
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
@@ -1294,5 +1307,11 @@ jobs:
           "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/a55-browser-qa.py "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
           "$RUNNER_TEMP/a5-live-venv/bin/python" site-overlays/e4r4-browser-qa.py "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
 
+      - name: Verify live capability progression and LinkedIn share assets
+        run: |
+          echo 'c315629430d29f79ba748af369363e6cd8f4a18450c7781768fdfb03c0aea870  site-overlays/capability-stage6.zip' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/cm-stage6"
+          unzip -q site-overlays/capability-stage6.zip -d "$RUNNER_TEMP/cm-stage6"
+          "$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-stage6/stage6-browser-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com
       - name: Verify live content publications and full release checksums
         run: '"$RUNNER_TEMP/a5-live-venv/bin/python" "$RUNNER_TEMP/cm-publisher/publish-content-qa.py" "$RUNNER_TEMP/live-empty" "$RUNNER_TEMP/cm-content-manifest/content-release-manifest.json" https://candramind.com'
